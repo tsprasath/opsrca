@@ -17,9 +17,13 @@ export function titleOf(body: string | undefined, fallback: string) {
   return (m ? m[1] : fallback).replace(/\s*\(Prasath\)\s*$/, '').trim();
 }
 
+// Hidden from the site for now. The Markdown stays in the repository.
+const hidden = new Set(['simulator-labs', 'oci-zero-trust', 'oci-vault-oke-realtime']);
+
 export async function getDocs() {
   const entries = await getCollection('docs');
   return entries
+    .filter((e) => !hidden.has(e.id))
     .map((e) => ({
       id: e.id,
       entry: e,

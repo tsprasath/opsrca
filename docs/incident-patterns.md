@@ -50,4 +50,4 @@ The browser engine matches your input against these patterns, ranks the likely c
 - Permission / IAM denied
 
 ## Chatbot-only coverage
-The Rust chatbot has additional rules for OpenShift (Route 503, SCC denials, degraded operators, failed builds), OCI Vault rotation, OCI Zero Trust and ZPR, Terraform drift, Helm render errors and GitOps secrets.
+The Rust chatbot has additional rules for OpenShift (Route 503, SCC denials, degraded operators, failed builds), Terraform drift, Helm render errors and GitOps secrets.

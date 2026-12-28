@@ -547,9 +547,7 @@
     {label:"Argo CD sync failed",platform:"CI/CD",severity:"P2",service:"payments",
      text:"ArgoCD Application payments OutOfSync Degraded\nSyncError: one or more objects failed to apply, reason: deployments.apps \"payments\" is forbidden: User \"system:serviceaccount:argocd:argocd-application-controller\" cannot patch resource\nLast successful sync: 2h ago, release v4.1 not in prod"},
     {label:"Kafka lag + Redis evictions",platform:"Database",severity:"P1",service:"orders",
-     text:"Kafka consumer group orders-processor lag 184,203 messages, lag age 38 min and growing\nRedis INFO: used_memory 3.9G/4G maxmemory, evicted_keys 92,441, hit rate dropped 96% -> 61%\nDB CPU 91%, slow query log shows cache-miss stampede on orders table"},
-    {label:"OCI LB backends unhealthy",platform:"OCI",severity:"P1",service:"api.example.com",
-     text:"OCI Load Balancer backend set api-bs: 0/4 backends healthy\nHealth check GET /healthz port 8080 failing: connection timeout\nPods Running and Ready in OKE, curl from inside cluster returns 200 in 40ms\nStarted after NSG rule change this morning"}
+     text:"Kafka consumer group orders-processor lag 184,203 messages, lag age 38 min and growing\nRedis INFO: used_memory 3.9G/4G maxmemory, evicted_keys 92,441, hit rate dropped 96% -> 61%\nDB CPU 91%, slow query log shows cache-miss stampede on orders table"}
     ,{label:"NodeAffinity FailedScheduling",platform:"Kubernetes",severity:"P2",service:"payments-api",
      text:"Warning FailedScheduling 0/3 nodes are suitable: [node1.example.com does not match the pod's nodeAffinity requirements, node2.example.com does not match the pod's nodeAffinity requirements, node3.example.com does not match the pod's nodeAffinity requirements]\npod/payments-api-7d9f8c6b5-x2k4p 0/1 Pending 0 18m\nnodeAffinity required: disktype=ssd, topology.kubernetes.io/zone=ap-mumbai-1a\nkubectl get nodes --show-labels: node1 disktype=hdd zone=ap-mumbai-1b\nStarted after OKE node pool replacement this morning"}
 

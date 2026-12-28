@@ -75,7 +75,7 @@ fn answer(msg: &str) -> String {
         });
     if let Some((_, reply)) = best { return reply.to_string(); }
     if t.contains("hello") || (t=="hi"||t.starts_with("hi ")||t=="hello"||t.starts_with("hello ")) || t.trim().is_empty() {
-        return "Hi, I am OpsRCA chatbot (Rust engine). Paste any alert/log — CrashLoop, OOMKilled, 502, DNS, TLS, Kafka lag, HPA, Argo CD, OCI LB — and I will reply instantly with likely cause and exact checks. No human needed.".into();
+        return "Hi, I am OpsRCA chatbot (Rust engine). Paste any alert/log — CrashLoop, OOMKilled, 502, DNS, TLS, Kafka lag, HPA, Argo CD — and I will reply instantly with likely cause and exact checks. No human needed.".into();
     }
     "I could not match a known pattern yet. Paste more evidence: kubectl describe output, events, error lines, what changed recently (deploy/config/traffic), and user impact. Meanwhile check: recent changes, pod/node status, endpoints, DB saturation, and error rate trend.".into()
 }

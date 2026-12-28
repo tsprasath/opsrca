@@ -7,10 +7,10 @@ import systemDiagram from '../fragments/diagram-system.html?raw';
 import { site } from '../data/site';
 
 const faqs = [
-  { q: 'Do my logs leave my browser?', a: 'No. The RCA engine, postmortem generator and simulator run entirely in your browser, and nothing you paste there is uploaded or stored. The chatbot is the one exception: the text you type into the chat panel is sent to a stateless function that answers and keeps nothing. Still, remove secrets and tokens before pasting anything.' },
+  { q: 'Do my logs leave my browser?', a: 'No. The RCA engine and postmortem generator run entirely in your browser, and nothing you paste there is uploaded or stored. The chatbot is the one exception: the text you type into the chat panel is sent to a stateless function that answers and keeps nothing. Still, remove secrets and tokens before pasting anything.' },
   { q: 'Is this an AI model?', a: 'Not today. OpsRCA uses deterministic rule engines written from real on-call patterns, so the same input always gives the same answer. An LLM explanation layer is on the roadmap, with the rules kept as the guardrail and secret redaction applied first.' },
   { q: 'How accurate are the confidence scores?', a: 'They are rule-based guidance, not statistical probabilities. Each ranked cause links to the evidence lines that triggered it and to commands you can run to confirm or rule it out. Verify before acting in production.' },
-  { q: 'Which platforms are covered?', a: 'Kubernetes, OpenShift, AWS, Azure, GCP, OCI, CI/CD pipelines, databases, networking and Linux VMs, plus Terraform and Argo CD / GitOps failures.' },
+  { q: 'Which platforms are covered?', a: 'Kubernetes, OpenShift, AWS, Azure, GCP, CI/CD pipelines, databases, networking and Linux VMs, plus Terraform and Argo CD / GitOps failures.' },
   { q: 'What does it cost?', a: 'It is free during the public beta, with no sign-up. Team and enterprise plans are planned. See the pricing page for what is committed and what is not.' },
 ];
 
@@ -69,12 +69,11 @@ const jsonLd = [
   <div class="wrap" style="padding-bottom:12px">
     <div class="stats">
       <div class="stat"><b>{site.stats.patterns}</b><span>incident patterns</span></div>
-      <div class="stat"><b>{site.stats.labs}</b><span>break-it simulator labs</span></div>
       <div class="stat"><b>{site.stats.platforms}</b><span>platform families covered</span></div>
       <div class="stat"><b>0</b><span>logs uploaded by the analyzer</span></div>
     </div>
     <div class="chips" style="margin-top:22px" aria-label="Supported platforms">
-      <span>Kubernetes</span><span>OpenShift</span><span>AWS</span><span>Azure</span><span>GCP</span><span>OCI</span><span>CI/CD</span><span>Terraform</span><span>Argo CD</span><span>Databases</span><span>Linux VM</span>
+      <span>Kubernetes</span><span>OpenShift</span><span>AWS</span><span>Azure</span><span>GCP</span><span>CI/CD</span><span>Terraform</span><span>Argo CD</span><span>Databases</span><span>Linux VM</span>
     </div>
   </div>
 
@@ -88,7 +87,7 @@ const jsonLd = [
         <h2>Everything an on-call engineer reaches for, in one place</h2>
         <p class="section-lede">Built from real incident patterns across Kubernetes, cloud and CI/CD. Each piece works on its own, and together they cover the incident from page to postmortem.</p>
       </div>
-      <div class="grid grid-2">
+      <div class="grid grid-3">
         <article class="card feature reveal">
           <div class="icon"><Icon name="search" /></div>
           <h3>Ranked root-cause analysis</h3>
@@ -100,12 +99,6 @@ const jsonLd = [
           <h3>Blameless postmortems</h3>
           <p>Add a timeline and impact, and OpsRCA drafts the postmortem as Markdown, ready to paste into Confluence, Notion or GitHub.</p>
           <a class="more" href="/demo/#postmortem">Try it →</a>
-        </article>
-        <article class="card feature reveal">
-          <div class="icon a"><Icon name="terminal" /></div>
-          <h3>Break-it simulator</h3>
-          <p>{site.stats.labs} realistic incident drills in a browser terminal. Investigate with kubectl, apply the fix and let the checker tell you what still fails.</p>
-          <a class="more" href="/simulator/">Start a lab →</a>
         </article>
         <article class="card feature reveal">
           <div class="icon v"><Icon name="chat" /></div>
@@ -152,7 +145,7 @@ const jsonLd = [
           <a class="btn btn-ghost" href="/security/">Read the security page</a>
         </div>
         <ul class="checklist">
-          <li>Analyzer, postmortem and simulator run client-side</li>
+          <li>Analyzer and postmortem generator run client-side</li>
           <li>No accounts, no database, no log storage</li>
           <li>Strict Content-Security-Policy and security headers</li>
           <li>Fonts and scripts served from our own origin</li>

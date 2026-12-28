@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { site } from '../data/site';
 const faqs = [
-  { q: 'Will the beta stay free?', a: 'The analyzer, simulator and chatbot are free for everyone during the public beta. If that changes we will say so on this page well ahead of time, and the core analyzer is intended to remain usable without an account.' },
+  { q: 'Will the beta stay free?', a: 'The analyzer and chatbot are free for everyone during the public beta. If that changes we will say so on this page well ahead of time, and the core analyzer is intended to remain usable without an account.' },
   { q: 'When will team and enterprise plans exist?', a: 'There is no date and no pricing yet. They are planned, and what we build first depends on what beta users ask for.' },
   { q: 'Can I get early access to planned features?', a: 'Yes. Email us with what your team needs and we will keep you in the loop and ask for feedback.' },
 ];
@@ -26,7 +26,6 @@ const faqs = [
             <li>Ranked root-cause analysis, {site.stats.patterns} patterns</li>
             <li>Diagnostic commands with one-click copy</li>
             <li>Postmortem Markdown export</li>
-            <li>{site.stats.labs} simulator labs</li>
             <li>Chatbot panel and public API</li>
             <li>Logs stay in your browser</li>
           </ul>

@@ -20,7 +20,7 @@ import { site } from '../data/site';
         <div class="card feature reveal">
           <div class="icon"><Icon name="lock" /></div>
           <h3>Client-side analysis</h3>
-          <p>The analyzer, postmortem generator and simulator run in your browser. What you paste there is not uploaded or stored.</p>
+          <p>The analyzer and postmortem generator run in your browser. What you paste there is not uploaded or stored.</p>
         </div>
         <div class="card feature reveal">
           <div class="icon c"><Icon name="layers" /></div>
@@ -45,9 +45,9 @@ import { site } from '../data/site';
           <p class="section-lede">Three paths, described exactly as they work.</p>
         </div>
         <div class="prose">
-          <p><strong>Analyzer, postmortem and simulator.</strong> Processed in your browser tab. No network request carries your input.</p>
+          <p><strong>Analyzer and postmortem generator.</strong> Processed in your browser tab. No network request carries your input.</p>
           <p><strong>Chatbot.</strong> The text you type in the chat panel is sent to <code>/api/chat</code>, matched against rules in memory and answered. The function code does not write it anywhere. Hosting infrastructure may record request metadata such as time, path and IP address under the host's own policies.</p>
-          <p><strong>Usage analytics.</strong> We use Vercel Web Analytics with named events such as <code>analyze_click</code> or <code>lab_start</code>. Events never include log content. The site sets no cookies.</p>
+          <p><strong>Usage analytics.</strong> We use Vercel Web Analytics with named events such as <code>analyze_click</code> or <code>postmortem_copy</code>. Events never include log content. The site sets no cookies.</p>
           <p>Even so, remove secrets, tokens and personal data before pasting any output.</p>
         </div>
       </div>

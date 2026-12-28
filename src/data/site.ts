@@ -15,7 +15,6 @@ export const site = {
 export const nav = [
   { href: '/product/', label: 'Product' },
   { href: '/demo/', label: 'Live demo' },
-  { href: '/simulator/', label: 'Simulator' },
   { href: '/docs/', label: 'Docs' },
   { href: '/security/', label: 'Security' },
   { href: '/pricing/', label: 'Pricing' },
@@ -27,7 +26,6 @@ export const footerCols = [
     links: [
       { href: '/product/', label: 'Overview' },
       { href: '/demo/', label: 'Live demo' },
-      { href: '/simulator/', label: 'Simulator' },
       { href: '/pricing/', label: 'Pricing' },
       { href: '/roadmap/', label: 'Roadmap' },
     ],

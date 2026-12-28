@@ -10,7 +10,6 @@ flowchart TB
   subgraph Browser["Browser (logs never leave)"]
     RCA["Rule-engine RCA<br/>37 patterns"]
     PM["Postmortem generator<br/>timeline to Markdown"]
-    SIM["Break-it simulator<br/>26 labs, auto-checker"]
     CHAT["Chatbot panel"]
   end
   subgraph Vercel["Vercel"]
@@ -29,7 +28,6 @@ flowchart TB
 | --- | --- | --- |
 | Rule-engine RCA | Browser | 37 patterns, evidence lines, ranked causes, mitigation, commands |
 | Postmortem generator | Browser | Timeline plus RCA turned into blameless Markdown |
-| Simulator | Browser | In-browser terminal, 26 labs, task checker, hint, timer, score |
 | Chatbot | Vercel Rust function | `POST /api/chat {message}` returns `{reply, engine, patterns}` |
 
 ## Chatbot request flow

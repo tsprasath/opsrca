@@ -107,7 +107,7 @@ h1 .hl { color: var(--green); }
 .crumbs a:hover { color: var(--text); }
 
 /* Stats */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
 .stat { background: var(--panel); padding: 26px 24px; }
 .stat b { display: block; font-size: 2.1rem; letter-spacing: -.03em; line-height: 1.1; }
 .stat span { color: var(--muted); font-size: .92rem; }
