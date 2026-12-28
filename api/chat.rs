@@ -11,7 +11,7 @@ async fn main() -> Result<(), Error> { run(service_fn(handler)).await }
 
 async fn handler(req: Request) -> Result<Value, Error> {
     let bytes = req.into_body().collect().await.map(|c| c.to_bytes()).unwrap_or_default();
-    let raw = String::from_utf8_lossy(&bytes).to_string();
+    let raw = String::from_utf8_lossy(&bytes[..bytes.len().min(64 * 1024)]).to_string();
     let msg = serde_json::from_str::<ChatIn>(&raw).map(|c| c.message).unwrap_or(raw);
     Ok(json!({ "reply": answer(&msg), "engine": "opsrca-rust", "patterns": 37 }))
 }
@@ -62,9 +62,18 @@ fn answer(msg: &str) -> String {
         (&["vault", "secret rotation", "secret not updating", "external secrets"], "OCI Vault runtime secret check.\nEnv var = snapshot, never updates. Use CSI mounted file /mnt/secrets + rotation, app watches checksum and reloads pool.\nIdentity: workload identity policy cluster+namespace+SA, least privilege secret-family.\nRotate: update Vault secret, new=Current old=Previous, change DB credential in same runbook.\nVerify: sha256sum mounted file changes within ~2m, /health hash changes, OCI Audit read, synthetic txn passes. Never print secret value."),
         (&["cronjob", "backofflimitexceeded"], "CronJob failed/missed.\n1) kubectl get cronjob,job -n <ns>; kubectl logs job/<job> --tail=100\n2) Check schedule timezone UTC vs IST and concurrency policy.\n3) Idempotent job + missed-run alert."),
     ];
-    for (keys, reply) in rules {
-        if keys.iter().any(|k| t.contains(k)) { return reply.to_string(); }
-    }
+    // Most specific match wins: the rule whose longest matching keyword is longest.
+    let best = rules
+        .iter()
+        .filter_map(|(keys, reply)| {
+            keys.iter().filter(|k| t.contains(**k)).map(|k| k.len()).max().map(|score| (score, *reply))
+        })
+        // On equal scores the earlier rule wins.
+        .fold(None, |best: Option<(usize, &str)>, cand| match best {
+            Some(b) if b.0 >= cand.0 => Some(b),
+            _ => Some(cand),
+        });
+    if let Some((_, reply)) = best { return reply.to_string(); }
     if t.contains("hello") || (t=="hi"||t.starts_with("hi ")||t=="hello"||t.starts_with("hello ")) || t.trim().is_empty() {
         return "Hi, I am OpsRCA chatbot (Rust engine). Paste any alert/log — CrashLoop, OOMKilled, 502, DNS, TLS, Kafka lag, HPA, Argo CD, OCI LB — and I will reply instantly with likely cause and exact checks. No human needed.".into();
     }
