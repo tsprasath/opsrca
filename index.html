@@ -216,7 +216,7 @@
       <a href="#mvp">MVP</a>
       <a href="#roadmap">Roadmap</a>
     </nav>
-    <a class="btn btn-primary btn-sm" href="#waitlist">Join waitlist</a>
+    <a class="btn btn-primary btn-sm" href="#demo">Try free</a>
   </div>
 </header>
 
@@ -290,7 +290,7 @@
               <li>Rust chatbot, instant, no human queue</li>
               <li>15 break-it simulator labs, auto-checked</li>
               <li>Terraform · Argo CD · GitOps · OpenShift · OCI Zero Trust</li>
-              <li>Logs stay in your browser</li>
+              <li>Logs stay in your browser · anonymous usage analytics only, never log content</li>
             </ul>
             <div style="display:flex;gap:22px;border-top:1px solid rgba(148,163,184,.18);padding-top:16px">
               <div><b style="font-size:1.4rem">30s</b><div style="color:#94a3b8;font-size:12px">to root cause</div></div>
@@ -559,7 +559,7 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
     <div class="wrap">
       <p class="kicker">Roadmap</p>
       <h2>Where OpsRCA goes next</h2>
-      <p class="section-lede">Tonight is the working core. Integrations come in the order on-call engineers asked for them — vote with your waitlist message.</p>
+      <p class="section-lede">Tonight is the working core. Integrations come in the order on-call engineers asked for them — tell us via chatbot feedback.</p>
       <div class="roadmap">
         <div class="road-col">
           <h3>Now</h3><p class="when" style="color:var(--green)">● LIVE IN THIS MVP</p>
@@ -592,54 +592,6 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
     </div>
   </section>
 
-  <!-- WAITLIST / FEEDBACK -->
-  <section id="waitlist">
-    <div class="wrap">
-      <div class="two-col">
-        <div>
-          <p class="kicker">Waitlist &amp; feedback</p>
-          <h2>Help shape the agent you will actually use on call</h2>
-          <p class="section-lede" style="margin-bottom:18px">Tell us your stack and your most painful recurring incident. Early users get a direct line on what we build next.</p>
-          <div class="faq" style="grid-template-columns:1fr">
-            <div class="card"><h3>Is my log data safe?</h3><p>In this MVP, yes — analysis runs 100% in your browser and nothing is uploaded. When integrations launch, redaction of secrets/tokens happens before any data leaves your environment, and that will be explicit, not fine print.</p></div>
-            <div class="card"><h3>Who is building this?</h3><p>Prasath, a Technical Lead DevOps engineer with 12+ years across OCI, AWS, Azure and GCP, Kubernetes, Terraform and platform reliability for a nationwide learning platform. OpsRCA starts from the incidents he has actually paged on.</p></div>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Join the waitlist</h3>
-          <p class="sub">Opens your email app with the message pre-filled — no account, no spam list.</p>
-          <form id="waitlistForm">
-            <div class="field-grid" style="margin-top:0">
-              <div><label for="wlName">Your name</label><input type="text" id="wlName" placeholder="Full name" required /></div>
-              <div><label for="wlEmail">Work email</label><input type="email" id="wlEmail" placeholder="you@company.com" required /></div>
-              <div>
-                <label for="wlPlan">I am interested in</label>
-                <select id="wlPlan">
-                  <option>Free MVP feedback</option>
-                  <option>Team use / integrations</option>
-                  <option>Just exploring / free demo</option>
-                </select>
-              </div>
-              <div>
-                <label for="wlStack">Main stack</label>
-                <select id="wlStack">
-                  <option>Kubernetes</option><option>AWS</option><option>Azure</option><option>GCP</option>
-                  <option>OCI</option><option>Mixed / multi-cloud</option>
-                </select>
-              </div>
-              <div class="full">
-                <label for="wlMsg">Your most painful recurring incident</label>
-                <textarea id="wlMsg" rows="4" placeholder="e.g. CrashLoopBackOff after every release, OOMKilled at peak traffic, Terraform state locks on Fridays…"></textarea>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-primary" type="submit" style="flex:1">Send via email →</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -654,8 +606,6 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
 <script>
 (function(){
   "use strict";
-  /* Waitlist inbox — replace this placeholder with the real address before public launch. */
-  var WAITLIST_EMAIL = "opsrca-prasath@muse.ai";
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -1439,21 +1389,9 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
   Array.prototype.forEach.call(document.querySelectorAll(".plan-btn"),function(b){
     b.addEventListener("click",function(){
       $("wlPlan").value=b.getAttribute("data-plan");
-      document.getElementById("waitlist").scrollIntoView({behavior:"smooth"});
+      document.getElementById("demo").scrollIntoView({behavior:"smooth"});
       toast("Plan selected — add your details to join");
     });
-  });
-  $("waitlistForm").addEventListener("submit",function(e){
-    e.preventDefault();
-    var subject="OpsRCA waitlist — "+$("wlPlan").value;
-    var body="Hi Prasath,\n\nI want to join the OpsRCA waitlist.\n\n"+
-      "Name: "+$("wlName").value+"\nEmail: "+$("wlEmail").value+"\n"+
-      "Interested in: "+$("wlPlan").value+"\nMain stack: "+$("wlStack").value+"\n\n"+
-      "My most painful recurring incident:\n"+($("wlMsg").value||"-")+"\n";
-    var mailLink=document.createElement("a");
-    mailLink.href="mailto:"+WAITLIST_EMAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
-    document.body.appendChild(mailLink); mailLink.click(); document.body.removeChild(mailLink);
-    toast("Opening your email app…");
   });
 
   /* ---------- Init: preload VM sample so the demo is alive on open ---------- */
@@ -1606,7 +1544,7 @@ load(labs[0]);
 (function(){
 var scenes=[
 {label:'SCENE 1 · ALERT FIRES',title:'Production is paging you.',caption:'A real alert lands at 2 AM. No context, just pressure.',screen:'🔴 P1  payments-api\nCrashLoopBackOff · 14 restarts · 38m\nOOMKilled · exit code 137\nMemory 511Mi / 512Mi\nUser impact: checkout failing'},
-{label:'SCENE 2 · PASTE INTO OPSRCA',title:'Paste the alert. Nothing uploads.',caption:'Logs stay in your browser. Analysis starts instantly.',screen:'$ opsrca analyze alert.txt\n✓ Evidence lines extracted\n✓ 31 patterns matched\n✓ Commands generated\n🔒 Private by design'},
+{label:'SCENE 2 · PASTE INTO OPSRCA',title:'Paste the alert. Nothing uploads.',caption:'Logs stay in your browser · anonymous usage analytics only, never log content. Analysis starts instantly.',screen:'$ opsrca analyze alert.txt\n✓ Evidence lines extracted\n✓ 31 patterns matched\n✓ Commands generated\n🔒 Private by design'},
 {label:'SCENE 3 · ROOT CAUSE RANKED',title:'Root cause in 30 seconds.',caption:'Evidence-ranked causes, not generic advice.',screen:'Ranked root causes\n88%  Memory leak / limit too low\n72%  Traffic spike after release\n64%  Undersized container\n\nMitigate: kubectl logs --previous\nFix: set resources memory=1Gi'},
 {label:'SCENE 4 · CHATBOT + SIMULATOR',title:'Ask, practise, verify.',caption:'Rust chatbot answers instantly. Simulator drills build muscle memory.',screen:'💬 Ask OpsRCA: "Kafka lag growing"\n🤖 Per-partition lag → poison message?\n     DLQ + idempotent consumer\n\n🧪 Simulator: 15 labs · auto-checked'},
 {label:'SCENE 5 · POSTMORTEM SHIPPED',title:'Close the loop like a Fortune 500 team.',caption:'Timeline, blameless postmortem, prevention actions — exported.',screen:'✓ Postmortem draft ready (Markdown)\n✓ Timeline captured\n✓ Prevention: memory alert at 85%\n✓ Action owners assigned\n\nOpsRCA — free MVP · opsrca.vercel.app'}
@@ -1624,5 +1562,32 @@ show(0);
 if('IntersectionObserver' in window){var seen=false;new IntersectionObserver(function(e){if(e[0].isIntersecting&&!seen){seen=true;btn.click();}},{threshold:.35}).observe(document.getElementById('product-demo'));}
 })();
 </script>
+
+<script>
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+function opsrcaTrack(event,data){
+  try{ window.va('event',{name:event,data:data||{}}); }catch(e){}
+}
+document.addEventListener('DOMContentLoaded',function(){
+  opsrcaTrack('page_view',{path:location.pathname});
+  var ocSend=document.getElementById('oc-send');
+  if(ocSend)ocSend.addEventListener('click',function(){opsrcaTrack('chatbot_question',{});});
+  var simCheck=document.getElementById('sim-check');
+  if(simCheck)simCheck.addEventListener('click',function(){opsrcaTrack('lab_check',{});});
+  var simSel=document.getElementById('sim-labs');
+  if(simSel)simSel.addEventListener('change',function(){opsrcaTrack('lab_start',{lab:simSel.value});});
+  var demoPlay=document.getElementById('demo-play');
+  if(demoPlay)demoPlay.addEventListener('click',function(){opsrcaTrack('demo_play',{});});
+  var dl=document.getElementById('downloadMdBtn');
+  if(dl)dl.addEventListener('click',function(){opsrcaTrack('postmortem_download',{});});
+  var cp=document.getElementById('copyMdBtn');
+  if(cp)cp.addEventListener('click',function(){opsrcaTrack('postmortem_copy',{});});
+
+  var ab=document.getElementById('analyzeBtn');
+  if(ab)ab.addEventListener('click',function(){opsrcaTrack('analyze_click',{});});
+  document.querySelectorAll('.sample-btn').forEach(function(b){b.addEventListener('click',function(){opsrcaTrack('sample_click',{sample:b.textContent});});});
+});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
