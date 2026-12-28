@@ -233,7 +233,7 @@
           <a class="btn btn-ghost" href="#mvp">Free MVP</a>
         </div>
         <div class="hero-stats">
-          <div><b>31</b><span>incident patterns</span></div>
+          <div><b>32</b><span>incident patterns</span></div>
           <div><b>9</b><span>platforms covered</span></div>
           <div><b>1 click</b><span>postmortem draft</span></div>
           <div><b>0</b><span>logs leave your browser</span></div>
@@ -286,7 +286,7 @@
           <div style="padding:26px;background:rgba(15,23,42,.72);border-left:1px solid rgba(148,163,184,.16)">
             <div style="color:#94a3b8;font-size:12px;font-weight:800;letter-spacing:.12em">WHY TEAMS USE OPSRCA</div>
             <ul style="line-height:2;color:#e2e8f0;padding-left:18px;margin:14px 0">
-              <li>31 incident patterns, evidence-ranked</li>
+              <li>32 incident patterns, evidence-ranked</li>
               <li>Rust chatbot, instant, no human queue</li>
               <li>15 break-it simulator labs, auto-checked</li>
               <li>Terraform · Argo CD · GitOps · OpenShift · OCI Zero Trust</li>
@@ -419,7 +419,7 @@
       <p class="section-lede">Built from real on-call patterns across Kubernetes, cloud and CI/CD — the checks a senior engineer runs first, in the order they run them.</p>
       <div class="steps">
         <div class="step"><span class="num">STEP 1</span><h3>Paste anything</h3><p>kubectl output, a CloudWatch / Azure Monitor alarm, Jenkins or GitLab failure, Terraform error, DB log — messy real-world text is fine.</p></div>
-        <div class="step"><span class="num">STEP 2</span><h3>Get ranked causes + commands</h3><p>31 incident patterns matched against your evidence lines, ranked with confidence, plus mitigation now and kubectl / aws / az / gcloud / terraform commands to verify.</p></div>
+        <div class="step"><span class="num">STEP 2</span><h3>Get ranked causes + commands</h3><p>32 incident patterns matched against your evidence lines, ranked with confidence, plus mitigation now and kubectl / aws / az / gcloud / terraform commands to verify.</p></div>
         <div class="step"><span class="num">STEP 3</span><h3>Ship the postmortem</h3><p>Permanent fix, prevention alerts and a blameless postmortem draft — copy or download as Markdown before the incident channel goes quiet.</p></div>
       </div>
 
@@ -543,7 +543,7 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
           <p class="for">For every DevOps / SRE engineer on call</p>
           <ul>
             <li>Full rule-engine RCA in browser</li>
-            <li>All 31 incident patterns</li>
+            <li>All 32 incident patterns</li>
             <li>Diagnostic commands with copy</li>
             <li>Postmortem Markdown export</li>
             <li>Logs never leave your browser</li>
@@ -564,7 +564,7 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
         <div class="road-col">
           <h3>Now</h3><p class="when" style="color:var(--green)">● LIVE IN THIS MVP</p>
           <ul>
-            <li><b>Rule-engine RCA</b> — 31 patterns, ranked causes, evidence</li>
+            <li><b>Rule-engine RCA</b> — 32 patterns, ranked causes, evidence</li>
             <li><b>Commands</b> — kubectl, aws, az, gcloud, terraform, Linux</li>
             <li><b>Postmortem generator</b> — timeline + Markdown export</li>
             <li><b>Private by default</b> — logs stay in your browser</li>
@@ -981,6 +981,16 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
       ["kubectl describe pod <pod> -n <ns> | grep -A12 -i affinity","kubectl get nodes --show-labels","kubectl describe nodes | grep -E 'Name:|Labels:|Taints:' -A6","kubectl label node <node> <key>=<value>  # only if label is truly correct"],
       ["Manage node labels in Terraform node pool, affinity in Git; prefer preferredDuringScheduling for non-critical placement"],
       ["Alert FailedScheduling >10m with reason label"])
+    ,R("disk-pressure","NodeUnderDiskPressure — pods evicted, node tainted",
+      ["diskpressure","nodeunderdiskpressure","low on resource: ephemeral-storage","kubelethasdiskpressure","imagefs","nodefs"],
+      ["DiskPressure","Evicted","ephemeral-storage"],["Kubernetes","OpenShift"],90,
+      "Kubelet disk eviction threshold crossed (nodefs.available<10% or imagefs.available<15%): node tainted DiskPressure, pods evicted, new pods not scheduled. Practical fix order: find which filesystem, free space safely, then guardrails.",
+      [C("Unused images fill imagefs",72,"Many image versions cached, image GC thresholds too high/late."),C("Runaway pod logs fill nodefs",66,"/var/log/pods huge, no containerLogMaxSize rotation."),C("emptyDir / ephemeral-storage unbounded",58,"Pod writes temp data without ephemeral-storage limit or emptyDir sizeLimit.")],
+      ["kubectl describe node <node> | grep -A5 DiskPressure — confirm condition","On node: df -hT and du -sh /var/log/pods/* | sort -hr | head — nodefs vs imagefs?","Free safely: crictl rmi --prune for unused images; truncate huge log in-place (never rm open log file)"],
+      ["kubectl get pods -A --field-selector spec.nodeName=<node> | grep Evicted","df -hT; du -sh /var/lib/containerd /var/log/pods/* 2>/dev/null | sort -hr | head","crictl images; crictl rmi --prune","truncate -s 0 /var/log/pods/<ns>_<pod>/<container>/*.log  # only runaway log, after capture"],
+      ["Kubelet: imageGCHighThresholdPercent 75, containerLogMaxSize 10Mi, containerLogMaxFiles 3; every workload ephemeral-storage requests/limits + emptyDir sizeLimit; alert disk >75%"],
+      ["Alert DiskPressure=True and node disk usage trend before eviction threshold"])
+
 
 
     ,R("pvc-pending","PVC Pending / volume attach failure",
@@ -1507,6 +1517,11 @@ out:{'oc get builds':'NAME      TYPE     FROM     STATUS    STARTED        DURAT
 out:{'get pods':'NAME      READY  STATUS   RESTARTS  AGE\npayments  1/1    Running  0         6d',
 'logs':'DB login failed: password authentication failed\nSecret source: env var DB_PASSWORD from k8s Secret (pod started 6d ago)\nVault secret prod-payments-db-password: Current version 7 (rotated 20m ago), Previous version 6',
 'describe pod':'Environment: DB_PASSWORD from secret payments-db (snapshot at pod start)\nNo CSI volume mount found'}}
+,{id:'disk-pressure',title:'21 · NodeUnderDiskPressure evictions',desc:'Node tainted DiskPressure, pods Evicted ephemeral-storage.',pod:'payments',tasks:['Check node DiskPressure condition','Find nodefs vs imagefs culprit (df)','Prune images / truncate log (crictl)'],hint:'df -hT first. Images: crictl rmi --prune. Logs: truncate in-place, never rm. Then ephemeral-storage limits.',
+out:{'get pods':'NAME      READY  STATUS   RESTARTS  AGE\npayments  0/1    Evicted  0         2h\nThe node was low on resource: ephemeral-storage',
+'describe node':'Conditions: DiskPressure True KubeletHasDiskPressure\nTaints: node.kubernetes.io/disk-pressure:NoSchedule',
+'df -h':'Filesystem  Size Used Avail Use% Mounted\n/dev/sda1   100G  93G  7G    93%  /\n/var/log/pods 41G, containerd images 38G'}}
+
 
 
 
@@ -1544,7 +1559,7 @@ load(labs[0]);
 (function(){
 var scenes=[
 {label:'SCENE 1 · ALERT FIRES',title:'Production is paging you.',caption:'A real alert lands at 2 AM. No context, just pressure.',screen:'🔴 P1  payments-api\nCrashLoopBackOff · 14 restarts · 38m\nOOMKilled · exit code 137\nMemory 511Mi / 512Mi\nUser impact: checkout failing'},
-{label:'SCENE 2 · PASTE INTO OPSRCA',title:'Paste the alert. Nothing uploads.',caption:'Logs stay in your browser · anonymous usage analytics only, never log content. Analysis starts instantly.',screen:'$ opsrca analyze alert.txt\n✓ Evidence lines extracted\n✓ 31 patterns matched\n✓ Commands generated\n🔒 Private by design'},
+{label:'SCENE 2 · PASTE INTO OPSRCA',title:'Paste the alert. Nothing uploads.',caption:'Logs stay in your browser · anonymous usage analytics only, never log content. Analysis starts instantly.',screen:'$ opsrca analyze alert.txt\n✓ Evidence lines extracted\n✓ 32 patterns matched\n✓ Commands generated\n🔒 Private by design'},
 {label:'SCENE 3 · ROOT CAUSE RANKED',title:'Root cause in 30 seconds.',caption:'Evidence-ranked causes, not generic advice.',screen:'Ranked root causes\n88%  Memory leak / limit too low\n72%  Traffic spike after release\n64%  Undersized container\n\nMitigate: kubectl logs --previous\nFix: set resources memory=1Gi'},
 {label:'SCENE 4 · CHATBOT + SIMULATOR',title:'Ask, practise, verify.',caption:'Rust chatbot answers instantly. Simulator drills build muscle memory.',screen:'💬 Ask OpsRCA: "Kafka lag growing"\n🤖 Per-partition lag → poison message?\n     DLQ + idempotent consumer\n\n🧪 Simulator: 15 labs · auto-checked'},
 {label:'SCENE 5 · POSTMORTEM SHIPPED',title:'Close the loop like a Fortune 500 team.',caption:'Timeline, blameless postmortem, prevention actions — exported.',screen:'✓ Postmortem draft ready (Markdown)\n✓ Timeline captured\n✓ Prevention: memory alert at 85%\n✓ Action owners assigned\n\nOpsRCA — free MVP · opsrca.vercel.app'}

@@ -13,13 +13,15 @@ async fn handler(req: Request) -> Result<Value, Error> {
     let bytes = req.into_body().collect().await.map(|c| c.to_bytes()).unwrap_or_default();
     let raw = String::from_utf8_lossy(&bytes).to_string();
     let msg = serde_json::from_str::<ChatIn>(&raw).map(|c| c.message).unwrap_or(raw);
-    Ok(json!({ "reply": answer(&msg), "engine": "opsrca-rust", "patterns": 31 }))
+    Ok(json!({ "reply": answer(&msg), "engine": "opsrca-rust", "patterns": 32 }))
 }
 
 fn answer(msg: &str) -> String {
     let t = msg.to_lowercase();
     let rules: &[(&[&str], &str)] = &[
 
+
+        (&["diskpressure", "disk pressure", "ephemeral-storage", "nodeunderdiskpressure"], "NodeUnderDiskPressure practical fix:\n1) kubectl describe node <node> | grep -A5 DiskPressure\n2) On node df -hT + du -sh /var/log/pods/* | sort -hr | head - nodefs logs vs imagefs images?\n3) Free safely: crictl rmi --prune; truncate runaway log in-place, never rm open file.\n4) Permanent: image GC 75%, containerLogMaxSize 10Mi x3, ephemeral-storage limits + emptyDir sizeLimit, alert disk >75%.\nVerify DiskPressure=False and evicted pods reschedule."),
         (&["nodeaffinity", "nodes are suitable", "does not match the pod", "node selector", "untolerated taint"], "FailedScheduling: nodeAffinity/nodeSelector mismatch — not capacity.\n1) kubectl describe pod <pod> -n <ns> | grep -A12 -i affinity\n2) kubectl get nodes --show-labels\n3) Compare required label key=value vs node labels; check taints/tolerations.\nFix source of truth: label node pool in Terraform OR fix affinity in Git. Adding same-label nodes will not help."),
         (&["crashloop", "oomkilled", "exit code 137"], "Likely OOMKilled / CrashLoopBackOff.\n1) kubectl describe pod <pod> -n <ns> — check Last State and limits.\n2) kubectl logs <pod> -n <ns> --previous --tail=100\n3) Raise memory limit only after checking leak vs legit growth; add memory alert at 85%."),
         (&["imagepull", "errimagepull", "manifest unknown"], "ImagePullBackOff: tag missing, registry auth, or rate limit.\n1) kubectl describe pod <pod> -n <ns> | tail -20\n2) Verify image:tag exists in registry and imagePullSecret is in namespace.\n3) Fix tag in Git/Helm values, never hand-edit deployment."),
@@ -28,7 +30,7 @@ fn answer(msg: &str) -> String {
         (&["502 bad gateway", "504 gateway", "bad gateway", "no healthy upstream", "502", "504"], "Gateway errors: no healthy endpoints or upstream timeout.\n1) kubectl get endpoints -n <ns> <svc>\n2) kubectl logs deploy/<app> -n <ns> --tail=100\n3) Check readiness probes, LB health path, NSG rules."),
         (&["certificate", "tls", "x509", "ssl"], "TLS failure: expired cert or renewal broken.\n1) echo | openssl s_client -connect <host>:443 -servername <host> 2>/dev/null | openssl x509 -noout -dates\n2) kubectl describe certificate -n <ns>\n3) Fix cert-manager issuer/DNS, alert 14 days before expiry."),
         (&["dns", "nxdomain", "no such host"], "DNS failure: CoreDNS, search domains, or upstream resolver.\n1) kubectl run -it --rm debug --image=busybox --restart=Never -- nslookup <svc>.<ns>.svc.cluster.local\n2) kubectl logs -n kube-system deploy/coredns --tail=50\n3) Check NetworkPolicy egress to DNS port 53."),
-        (&["disk", "no space left", "diskpressure"], "Disk pressure/full.\n1) df -h; du -sh /var/log/* /var/lib/containerd/* 2>/dev/null | sort -h | tail\n2) kubectl describe node <node> | grep -A8 Conditions\n3) Rotate logs, prune images, expand volume; alert at 80%."),
+        (&["disk full", "no space left"], "Disk pressure/full.\n1) df -h; du -sh /var/log/* /var/lib/containerd/* 2>/dev/null | sort -h | tail\n2) kubectl describe node <node> | grep -A8 Conditions\n3) Rotate logs, prune images, expand volume; alert at 80%."),
         (&["connection pool", "too many clients", "remaining connection slots"], "DB connection pool exhausted.\n1) Check active connections per app/replica.\n2) replicas x pool size must stay below DB max_connections.\n3) Add PgBouncer/pooler, statement timeouts, pool saturation alert."),
         (&["state lock", "force-unlock"], "Terraform state lock.\n1) Confirm no apply is actually running in CI.\n2) terraform force-unlock <LOCK_ID> only after that check.\n3) Use remote backend locking + CI concurrency group."),
         (&["syncerror", "argocd sync fail"], "Argo CD sync failed.\n1) argocd app get <app>\n2) Read failing resource message: manifest, RBAC, or hook.\n3) Fix in Git and resync; alert OutOfSync >30 min on prod."),
