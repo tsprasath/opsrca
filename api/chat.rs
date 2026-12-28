@@ -13,7 +13,7 @@ async fn handler(req: Request) -> Result<Value, Error> {
     let bytes = req.into_body().collect().await.map(|c| c.to_bytes()).unwrap_or_default();
     let raw = String::from_utf8_lossy(&bytes).to_string();
     let msg = serde_json::from_str::<ChatIn>(&raw).map(|c| c.message).unwrap_or(raw);
-    Ok(json!({ "reply": answer(&msg), "engine": "opsrca-rust", "patterns": 32 }))
+    Ok(json!({ "reply": answer(&msg), "engine": "opsrca-rust", "patterns": 37 }))
 }
 
 fn answer(msg: &str) -> String {
@@ -21,6 +21,12 @@ fn answer(msg: &str) -> String {
     let rules: &[(&[&str], &str)] = &[
 
 
+
+        (&["stuck terminating", "finalizer"], "Pod/namespace stuck Terminating:\n1) kubectl get pod <pod> -n <ns> -o yaml | grep -A5 finalizers\n2) Fix/restart finalizer owner first; check node/kubelet and volume detach.\n3) Force only approved: kubectl patch pod <pod> -n <ns> -p '{\"metadata\":{\"finalizers\":null}}'\nVerify object gone, no orphan volume."),
+        (&["no endpoints", "endpoints none"], "Service no endpoints:\n1) kubectl get endpoints <svc> -n <ns>\n2) kubectl describe svc <svc> -n <ns>; kubectl get pods --show-labels compare selector.\n3) Check readiness probe and targetPort. Fix in Git, verify endpoints populate."),
+        (&["ingress 502", "ingress 503", "bad gateway"], "Ingress 502/503:\n1) kubectl describe ingress -n <ns>; kubectl get endpoints -n <ns>\n2) Ingress controller logs: no live upstreams = backend not Ready.\n3) Check backend TLS/port annotations. Verify curl host 200."),
+        (&["pvc pending", "persistentvolumeclaim pending", "storageclass"], "PVC Pending:\n1) kubectl describe pvc <pvc> -n <ns> read events.\n2) kubectl get storageclass; CSI pods in kube-system; OCI volume quota/zone.\n3) Fix class/quota in Terraform/Git. Verify PVC Bound."),
+        (&["rollout stuck", "readiness probe failed", "progress deadline"], "Rollout stuck:\n1) kubectl rollout status deploy/<app> -n <ns>\n2) Describe new pod + logs: probe path/port, dependency, resources.\n3) User impact? kubectl rollout undo. Fix probe contract in CI."),
         (&["diskpressure", "disk pressure", "ephemeral-storage", "nodeunderdiskpressure"], "NodeUnderDiskPressure practical fix:\n1) kubectl describe node <node> | grep -A5 DiskPressure\n2) On node df -hT + du -sh /var/log/pods/* | sort -hr | head - nodefs logs vs imagefs images?\n3) Free safely: crictl rmi --prune; truncate runaway log in-place, never rm open file.\n4) Permanent: image GC 75%, containerLogMaxSize 10Mi x3, ephemeral-storage limits + emptyDir sizeLimit, alert disk >75%.\nVerify DiskPressure=False and evicted pods reschedule."),
         (&["nodeaffinity", "nodes are suitable", "does not match the pod", "node selector", "untolerated taint"], "FailedScheduling: nodeAffinity/nodeSelector mismatch — not capacity.\n1) kubectl describe pod <pod> -n <ns> | grep -A12 -i affinity\n2) kubectl get nodes --show-labels\n3) Compare required label key=value vs node labels; check taints/tolerations.\nFix source of truth: label node pool in Terraform OR fix affinity in Git. Adding same-label nodes will not help."),
         (&["crashloop", "oomkilled", "exit code 137"], "Likely OOMKilled / CrashLoopBackOff.\n1) kubectl describe pod <pod> -n <ns> — check Last State and limits.\n2) kubectl logs <pod> -n <ns> --previous --tail=100\n3) Raise memory limit only after checking leak vs legit growth; add memory alert at 85%."),

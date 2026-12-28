@@ -233,7 +233,7 @@
           <a class="btn btn-ghost" href="#mvp">Free MVP</a>
         </div>
         <div class="hero-stats">
-          <div><b>32</b><span>incident patterns</span></div>
+          <div><b>37</b><span>incident patterns</span></div>
           <div><b>9</b><span>platforms covered</span></div>
           <div><b>1 click</b><span>postmortem draft</span></div>
           <div><b>0</b><span>logs leave your browser</span></div>
@@ -286,7 +286,7 @@
           <div style="padding:26px;background:rgba(15,23,42,.72);border-left:1px solid rgba(148,163,184,.16)">
             <div style="color:#94a3b8;font-size:12px;font-weight:800;letter-spacing:.12em">WHY TEAMS USE OPSRCA</div>
             <ul style="line-height:2;color:#e2e8f0;padding-left:18px;margin:14px 0">
-              <li>32 incident patterns, evidence-ranked</li>
+              <li>37 incident patterns, evidence-ranked</li>
               <li>Rust chatbot, instant, no human queue</li>
               <li>15 break-it simulator labs, auto-checked</li>
               <li>Terraform · Argo CD · GitOps · OpenShift · OCI Zero Trust</li>
@@ -419,7 +419,7 @@
       <p class="section-lede">Built from real on-call patterns across Kubernetes, cloud and CI/CD — the checks a senior engineer runs first, in the order they run them.</p>
       <div class="steps">
         <div class="step"><span class="num">STEP 1</span><h3>Paste anything</h3><p>kubectl output, a CloudWatch / Azure Monitor alarm, Jenkins or GitLab failure, Terraform error, DB log — messy real-world text is fine.</p></div>
-        <div class="step"><span class="num">STEP 2</span><h3>Get ranked causes + commands</h3><p>32 incident patterns matched against your evidence lines, ranked with confidence, plus mitigation now and kubectl / aws / az / gcloud / terraform commands to verify.</p></div>
+        <div class="step"><span class="num">STEP 2</span><h3>Get ranked causes + commands</h3><p>37 incident patterns matched against your evidence lines, ranked with confidence, plus mitigation now and kubectl / aws / az / gcloud / terraform commands to verify.</p></div>
         <div class="step"><span class="num">STEP 3</span><h3>Ship the postmortem</h3><p>Permanent fix, prevention alerts and a blameless postmortem draft — copy or download as Markdown before the incident channel goes quiet.</p></div>
       </div>
 
@@ -543,7 +543,7 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
           <p class="for">For every DevOps / SRE engineer on call</p>
           <ul>
             <li>Full rule-engine RCA in browser</li>
-            <li>All 32 incident patterns</li>
+            <li>All 37 incident patterns</li>
             <li>Diagnostic commands with copy</li>
             <li>Postmortem Markdown export</li>
             <li>Logs never leave your browser</li>
@@ -564,7 +564,7 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
         <div class="road-col">
           <h3>Now</h3><p class="when" style="color:var(--green)">● LIVE IN THIS MVP</p>
           <ul>
-            <li><b>Rule-engine RCA</b> — 32 patterns, ranked causes, evidence</li>
+            <li><b>Rule-engine RCA</b> — 37 patterns, ranked causes, evidence</li>
             <li><b>Commands</b> — kubectl, aws, az, gcloud, terraform, Linux</li>
             <li><b>Postmortem generator</b> — timeline + Markdown export</li>
             <li><b>Private by default</b> — logs stay in your browser</li>
@@ -990,6 +990,42 @@ Validate: sha256sum file + /health secretVersionHash (never print the value)</di
       ["kubectl get pods -A --field-selector spec.nodeName=<node> | grep Evicted","df -hT; du -sh /var/lib/containerd /var/log/pods/* 2>/dev/null | sort -hr | head","crictl images; crictl rmi --prune","truncate -s 0 /var/log/pods/<ns>_<pod>/<container>/*.log  # only runaway log, after capture"],
       ["Kubelet: imageGCHighThresholdPercent 75, containerLogMaxSize 10Mi, containerLogMaxFiles 3; every workload ephemeral-storage requests/limits + emptyDir sizeLimit; alert disk >75%"],
       ["Alert DiskPressure=True and node disk usage trend before eviction threshold"])
+    ,R("pod-terminating","Pod / namespace stuck Terminating",
+      ["stuck terminating","namespace.*terminating","finalizer","deletiontimestamp"],"Terminating finalizer".split(" "),["Kubernetes","OpenShift"],86,
+      "Deletion blocked by finalizer, unreachable node/kubelet, or stuck volume detach. Practical: identify finalizer owner before force-removing.",
+      [C("Finalizer owner dead",72,"Operator/controller that should remove finalizer is down."),C("Node unreachable",55,"Kubelet cannot confirm pod death."),C("Volume detach stuck",48,"CSI detach pending.")],
+      ["kubectl get pod <pod> -n <ns> -o yaml | grep -A5 finalizers","Fix/restart finalizer owner first","Force only with approval: patch finalizers null"],
+      ["kubectl get ns <ns> -o yaml","kubectl describe pod <pod> -n <ns>","kubectl patch pod <pod> -n <ns> -p '{\"metadata\":{\"finalizers\":null}}'"],
+      ["Operator health alerts, finalizer timeout runbook"],["Alert Terminating >15m"])
+    ,R("no-endpoints","Service has no endpoints",
+      ["no endpoints","endpoints.*none","connection refused.*service"],"endpoints selector".split(" "),["Kubernetes","OpenShift"],88,
+      "Service selector matches no ready pods: label mismatch, readiness failing, or wrong namespace/port.",
+      [C("Selector label mismatch",74,"Service selector != pod labels after deploy."),C("Readiness probe failing",64,"Pods running but not Ready, removed from endpoints."),C("Wrong targetPort",45,"Service port maps to closed container port.")],
+      ["kubectl get endpoints <svc> -n <ns>","kubectl get pods -n <ns> --show-labels; compare selector","Fix labels/probe in Git, verify endpoints populate"],
+      ["kubectl describe svc <svc> -n <ns>","kubectl get pods -n <ns> -o wide --show-labels","kubectl describe pod <pod> -n <ns> | grep -A5 Readiness"],
+      ["Helm values label consistency test, readiness probe correct path/port"],["Alert endpoints=0 for prod services"])
+    ,R("ingress-502","Ingress 502/503 backend error",
+      ["ingress.*50[23]","502 bad gateway","503 service temporarily"],"ingress 502 503".split(" "),["Kubernetes","OpenShift"],86,
+      "Ingress controller cannot reach healthy backend: no endpoints, wrong service/port, TLS backend mismatch, or controller overloaded.",
+      [C("No healthy endpoints",70,"Backend pods not Ready."),C("Backend TLS mismatch",52,"Ingress expects HTTPS, app HTTP or cert invalid."),C("Wrong service/port annotation",48,"Ingress backend name/port typo.")],
+      ["curl -vk https://<host>/ ; kubectl describe ingress -n <ns>","Check endpoints + ingress controller logs","Fix backend/probe/TLS in Git"],
+      ["kubectl get ingress,endpoints -n <ns>","kubectl logs -n ingress-nginx deploy/ingress-nginx-controller --tail=100","kubectl describe ingress <ing> -n <ns>"],
+      ["Synthetic ingress check per host, backend TLS documented"],["Alert ingress 5xx rate"])
+    ,R("pvc-pending","PersistentVolumeClaim Pending",
+      ["pvc.*pending","persistentvolumeclaim.*pending","no persistent volumes available","storageclass.*not found"],"PVC Pending StorageClass".split(" "),["Kubernetes","OpenShift"],87,
+      "PVC cannot bind: StorageClass missing/wrong, CSI provisioner down, quota, or zone/topology mismatch.",
+      [C("StorageClass wrong/missing",70,"Class name typo or not default in OKE."),C("CSI provisioner/quota",58,"OCI block volume quota or CSI pods failing."),C("Zone mismatch",45,"WaitForFirstConsumer + pod zone has no volume.")],
+      ["kubectl describe pvc <pvc> -n <ns> — read events","kubectl get sc; check CSI pods in kube-system","Fix class/quota in Terraform/Git"],
+      ["kubectl describe pvc <pvc> -n <ns>","kubectl get storageclass","kubectl get pods -n kube-system | grep -i csi"],
+      ["StorageClass naming standard, volume quota alert"],["Alert PVC Pending >10m"])
+    ,R("rollout-stuck","Deployment rollout stuck / readiness failing",
+      ["rollout.*stuck","waiting for deployment.*rollout","readiness probe failed","progress deadline exceeded"],"rollout readiness".split(" "),["Kubernetes","OpenShift"],87,
+      "New ReplicaSet pods never Ready: probe path/port, app startup dependency, resource limits, or image/config error.",
+      [C("Readiness probe wrong",68,"Path/port changed, probe hits 404/connection refused."),C("App dependency down",58,"DB/config/secret missing at startup."),C("Resources too low",46,"CPU throttling/OOM during startup.")],
+      ["kubectl rollout status deploy/<app> -n <ns>","kubectl describe pod new-pod; logs previous","Rollback if user impact: kubectl rollout undo"],
+      ["kubectl rollout history deploy/<app> -n <ns>","kubectl get pods -n <ns> -w","kubectl logs <new-pod> -n <ns> --previous"],
+      ["Probe contract test in CI, progressive delivery with auto-rollback"],["Alert rollout >10m"])
+
 
 
 
@@ -1559,7 +1595,7 @@ load(labs[0]);
 (function(){
 var scenes=[
 {label:'SCENE 1 · ALERT FIRES',title:'Production is paging you.',caption:'A real alert lands at 2 AM. No context, just pressure.',screen:'🔴 P1  payments-api\nCrashLoopBackOff · 14 restarts · 38m\nOOMKilled · exit code 137\nMemory 511Mi / 512Mi\nUser impact: checkout failing'},
-{label:'SCENE 2 · PASTE INTO OPSRCA',title:'Paste the alert. Nothing uploads.',caption:'Logs stay in your browser · anonymous usage analytics only, never log content. Analysis starts instantly.',screen:'$ opsrca analyze alert.txt\n✓ Evidence lines extracted\n✓ 32 patterns matched\n✓ Commands generated\n🔒 Private by design'},
+{label:'SCENE 2 · PASTE INTO OPSRCA',title:'Paste the alert. Nothing uploads.',caption:'Logs stay in your browser · anonymous usage analytics only, never log content. Analysis starts instantly.',screen:'$ opsrca analyze alert.txt\n✓ Evidence lines extracted\n✓ 37 patterns matched\n✓ Commands generated\n🔒 Private by design'},
 {label:'SCENE 3 · ROOT CAUSE RANKED',title:'Root cause in 30 seconds.',caption:'Evidence-ranked causes, not generic advice.',screen:'Ranked root causes\n88%  Memory leak / limit too low\n72%  Traffic spike after release\n64%  Undersized container\n\nMitigate: kubectl logs --previous\nFix: set resources memory=1Gi'},
 {label:'SCENE 4 · CHATBOT + SIMULATOR',title:'Ask, practise, verify.',caption:'Rust chatbot answers instantly. Simulator drills build muscle memory.',screen:'💬 Ask OpsRCA: "Kafka lag growing"\n🤖 Per-partition lag → poison message?\n     DLQ + idempotent consumer\n\n🧪 Simulator: 15 labs · auto-checked'},
 {label:'SCENE 5 · POSTMORTEM SHIPPED',title:'Close the loop like a Fortune 500 team.',caption:'Timeline, blameless postmortem, prevention actions — exported.',screen:'✓ Postmortem draft ready (Markdown)\n✓ Timeline captured\n✓ Prevention: memory alert at 85%\n✓ Action owners assigned\n\nOpsRCA — free MVP · opsrca.vercel.app'}
