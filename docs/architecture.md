@@ -1,7 +1,7 @@
 # Architecture
 
 Static site (`index.html`) on Vercel plus a Rust Vercel Function (`api/chat.rs`, `vercel_runtime` 2).
-No database, no accounts, no log storage in the MVP.
+No database, no accounts, no log storage in the beta.
 
 ## System overview
 

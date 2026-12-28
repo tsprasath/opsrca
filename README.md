@@ -2,7 +2,7 @@
 
 Paste the alert. Get the root cause in 30 seconds.
 
-**Live:** https://opsrca.vercel.app · **Free MVP release** · No sign-up · Logs stay in your browser
+**Live:** https://opsrca.vercel.app · **Public beta** · No sign-up · Logs stay in your browser
 
 OpsRCA is an incident root-cause agent for DevOps/SRE engineers, built by Prasath Sivasubramaniyan, Technical Lead DevOps (12+ years, OCI/OKE microservices).
 
@@ -43,7 +43,7 @@ nodes labelled disktype=hdd
 ```
 
 ## Privacy
-MVP analysis runs in the browser / stateless Rust function. Strip secrets and tokens before sharing any output. Sample incidents are labelled samples; dummy figures are labelled dummy.
+Beta analysis runs in the browser / stateless Rust function. Strip secrets and tokens before sharing any output. Sample incidents are labelled samples; dummy figures are labelled dummy.
 
 ## Waitlist / feedback
 opsrca-prasath@muse.ai

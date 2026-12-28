@@ -18,7 +18,7 @@ check('pattern count text 30+', '30 incident patterns' in s)
 check('no pricing 499','₹499' not in s and '₹4,999' not in s)
 check('waitlist email','opsrca-prasath@muse.ai' in s)
 check('no placeholder','placeholder address' not in s.lower() and 'opsrca.example' not in s)
-for sec in ['demo','simulator','oci-zero-trust','oci-vault','mvp','product-demo']:
+for sec in ['demo','simulator','oci-zero-trust','oci-vault','beta','product-demo']:
     check(f'section {sec}', f'id="{sec}"' in s)
 for btn in ['analyzeBtn','oc-send','sim-run','demo-play']:
     check(f'button {btn}', btn in s)

@@ -265,7 +265,7 @@
       <a href="#simulator">Simulator</a>
       <a href="#oci-zero-trust">OCI Zero Trust</a>
       <a href="#oci-vault">OCI Vault</a>
-      <a href="#mvp">MVP</a>
+      <a href="#beta">Beta</a>
       <a href="#roadmap">Roadmap</a>
     </nav>
     <a class="btn btn-primary btn-sm" href="#demo">Try free</a>
@@ -277,7 +277,7 @@
         <a href="#simulator">Simulator</a>
         <a href="#oci-zero-trust">OCI Zero Trust</a>
         <a href="#oci-vault">OCI Vault</a>
-        <a href="#mvp">MVP</a>
+        <a href="#beta">Beta</a>
         <a href="#roadmap">Roadmap</a>
       </nav>
     </details>
@@ -289,12 +289,12 @@
   <div class="wrap hero">
     <div class="hero-grid">
       <div>
-        <span class="badge"><i></i> Free MVP · built by a DevOps lead</span>
+        <span class="badge"><i></i> Public beta · built by a DevOps lead</span>
         <h1>Paste the alert.<br>Get the <span class="hl">root cause</span> in 30 seconds.</h1>
         <p class="lede">OpsRCA is an incident RCA agent for DevOps engineers. Drop in a log, alert or error — it ranks likely root causes with evidence, gives you mitigation and exact diagnostic commands, and drafts a blameless postmortem.</p>
         <div class="hero-ctas">
           <a class="btn btn-primary" href="#demo">Try the live demo</a>
-          <a class="btn btn-ghost" href="#mvp">Free MVP</a>
+          <a class="btn btn-ghost" href="#beta">Free beta</a>
         </div>
         <div class="hero-stats">
           <div><b>37</b><span>incident patterns</span></div>
@@ -359,7 +359,7 @@
             <div style="display:flex;gap:22px;border-top:1px solid rgba(148,163,184,.18);padding-top:16px">
               <div><b style="font-size:1.4rem">30s</b><div style="color:#94a3b8;font-size:12px">to root cause</div></div>
               <div><b style="font-size:1.4rem">37</b><div style="color:#94a3b8;font-size:12px">patterns</div></div>
-              <div><b style="font-size:1.4rem">₹0</b><div style="color:#94a3b8;font-size:12px">MVP release</div></div>
+              <div><b style="font-size:1.4rem">₹0</b><div style="color:#94a3b8;font-size:12px">free beta</div></div>
             </div>
           </div>
         </div>
@@ -431,7 +431,7 @@
 
           <div class="privacy">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <span><b style="color:var(--text)">Private by design:</b> in this MVP your logs never leave the browser — analysis is a local rule engine, nothing is uploaded or stored. Still, strip secrets and tokens before sharing any output.</span>
+            <span><b style="color:var(--text)">Private by design:</b> in this beta your logs never leave the browser — analysis is a local rule engine, nothing is uploaded or stored. Still, strip secrets and tokens before sharing any output.</span>
           </div>
         </div>
 
@@ -709,15 +709,15 @@
     </div>
   </section>
 
-  <!-- MVP RELEASE -->
-  <section id="mvp">
+  <!-- BETA RELEASE -->
+  <section id="beta">
     <div class="wrap">
-      <p class="kicker">MVP release — free</p>
+      <p class="kicker">Public beta — free</p>
       <h2>Free while we learn from real incidents</h2>
-      <p class="section-lede">OpsRCA is in MVP release. No pricing, no sign-up, no card. Use it on your next incident, then tell us what worked and what pattern we should add next.</p>
+      <p class="section-lede">OpsRCA is in public beta. No pricing, no sign-up, no card. Use it on your next incident, then tell us what worked and what pattern we should add next.</p>
       <div class="pricing">
         <div class="price-card featured">
-          <span class="plan">MVP — free for everyone</span>
+          <span class="plan">Beta — free for everyone</span>
           <div class="amount">₹0</div>
           <p class="for">For every DevOps / SRE engineer on call</p>
           <ul>
@@ -741,7 +741,7 @@
       <p class="section-lede">The working core is live today. Integrations come in the order on-call engineers asked for them — tell us via chatbot feedback.</p>
       <div class="roadmap">
         <div class="road-col">
-          <h3>Now</h3><p class="when" style="color:var(--green)">● LIVE IN THIS MVP</p>
+          <h3>Now</h3><p class="when" style="color:var(--green)">● LIVE IN THIS BETA</p>
           <ul>
             <li><b>Rule-engine RCA</b> — 37 patterns, ranked causes, evidence</li>
             <li><b>Commands</b> — kubectl, aws, az, gcloud, terraform, Linux</li>
@@ -775,7 +775,7 @@
 
 <footer>
   <div class="wrap">
-    <p style="margin:0 0 6px"><b style="color:var(--text)">OpsRCA</b> — DevOps Incident RCA Agent · Free MVP, improved with every incident you share · <a href="https://github.com/tsprasath/opsrca">GitHub</a></p>
+    <p style="margin:0 0 6px"><b style="color:var(--text)">OpsRCA</b> — DevOps Incident RCA Agent · Public beta, improved with every incident you share · <a href="https://github.com/tsprasath/opsrca">GitHub</a></p>
     <p style="margin:0">Confidence scores are rule-based guidance, not certainty — always verify with the diagnostic commands before acting in production.</p>
   </div>
 </footer>
@@ -1783,7 +1783,7 @@ var scenes=[
 {label:'SCENE 2 · PASTE INTO OPSRCA',title:'Paste the alert. Nothing uploads.',caption:'Logs stay in your browser · anonymous usage analytics only, never log content. Analysis starts instantly.',screen:'$ opsrca analyze alert.txt\n✓ Evidence lines extracted\n✓ 37 patterns matched\n✓ Commands generated\n🔒 Private by design'},
 {label:'SCENE 3 · ROOT CAUSE RANKED',title:'Root cause in 30 seconds.',caption:'Evidence-ranked causes, not generic advice.',screen:'Ranked root causes\n88%  Memory leak / limit too low\n72%  Traffic spike after release\n64%  Undersized container\n\nMitigate: kubectl logs --previous\nFix: set resources memory=1Gi'},
 {label:'SCENE 4 · CHATBOT + SIMULATOR',title:'Ask, practise, verify.',caption:'Rust chatbot answers instantly. Simulator drills build muscle memory.',screen:'💬 Ask OpsRCA: "Kafka lag growing"\n🤖 Per-partition lag → poison message?\n     DLQ + idempotent consumer\n\n🧪 Simulator: 26 labs · auto-checked'},
-{label:'SCENE 5 · POSTMORTEM SHIPPED',title:'Close the loop like a Fortune 500 team.',caption:'Timeline, blameless postmortem, prevention actions — exported.',screen:'✓ Postmortem draft ready (Markdown)\n✓ Timeline captured\n✓ Prevention: memory alert at 85%\n✓ Action owners assigned\n\nOpsRCA — free MVP · opsrca.vercel.app'}
+{label:'SCENE 5 · POSTMORTEM SHIPPED',title:'Close the loop like a Fortune 500 team.',caption:'Timeline, blameless postmortem, prevention actions — exported.',screen:'✓ Postmortem draft ready (Markdown)\n✓ Timeline captured\n✓ Prevention: memory alert at 85%\n✓ Action owners assigned\n\nOpsRCA — free beta · opsrca.vercel.app'}
 ];
 var i=0,playing=false,timer=null,prog=null;
 var label=document.getElementById('demo-scene-label'),title=document.getElementById('demo-scene-title'),screen=document.getElementById('demo-screen'),cap=document.getElementById('demo-caption'),bar=document.getElementById('demo-progress'),btn=document.getElementById('demo-play');
