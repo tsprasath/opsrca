@@ -1,0 +1,6 @@
+# Roadmap
+Now: free MVP, 31 patterns, Rust chatbot, 20 labs, demo film.
+Next: error encyclopedia SEO pages, 30+ labs, quiz/timed exam, LLM layer with rule guardrail,
+Slack/PagerDuty intake, saved incident history, OCI OKE cost audit agent (Radar MCP + OpenCost).
+Later: Prometheus/Grafana context, GitHub change correlation, team postmortem library.
+Pricing only after demand validation.
