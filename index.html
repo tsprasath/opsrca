@@ -1557,6 +1557,12 @@ out:{'get pods':'NAME      READY  STATUS   RESTARTS  AGE\npayments  1/1    Runni
 out:{'get pods':'NAME      READY  STATUS   RESTARTS  AGE\npayments  0/1    Evicted  0         2h\nThe node was low on resource: ephemeral-storage',
 'describe node':'Conditions: DiskPressure True KubeletHasDiskPressure\nTaints: node.kubernetes.io/disk-pressure:NoSchedule',
 'df -h':'Filesystem  Size Used Avail Use% Mounted\n/dev/sda1   100G  93G  7G    93%  /\n/var/log/pods 41G, containerd images 38G'}}
+,{id:'pod-terminating',title:'22 · Pod stuck Terminating',desc:'Pod Terminating 45m, finalizer blocking.',pod:'payments',tasks:['Check finalizers','Identify owner','Patch finalizer (apply)'],hint:'get pod -o yaml finalizers. Fix owner first, force patch only approved.',out:{'get pods':'payments 1/1 Terminating 0 45m','describe pod':'DeletionTimestamp set, finalizers: [cleanup.example.com/finalizer], owner operator down'}}
+,{id:'no-endpoints',title:'23 · Service no endpoints',desc:'Service exists, endpoints none, connection refused.',pod:'payments',tasks:['Check endpoints','Compare selector labels','Fix labels (apply)'],hint:'describe svc selector vs get pods --show-labels.',out:{'get pods':'payments 1/1 Running app=payments-v2','describe svc':'Selector app=payments, Endpoints: <none>'}}
+,{id:'ingress-502',title:'24 · Ingress 502 backend',desc:'Ingress 502, backend pods not ready.',pod:'payments',tasks:['Check ingress','Check endpoints','Fix readiness (apply)'],hint:'Ingress -> service -> endpoints -> readiness.',out:{'get pods':'payments 0/1 Running readiness probe failed','logs':'ingress upstream connect error, no live upstreams'}}
+,{id:'pvc-pending',title:'25 · PVC Pending',desc:'PVC Pending, StorageClass not found.',pod:'payments',tasks:['Describe PVC','Check StorageClass','Fix class (apply)'],hint:'describe pvc events tell exact reason.',out:{'get pods':'payments 0/1 Pending','describe pod':'PVC payments-data Pending, storageclass oci-bv not found'}}
+,{id:'rollout-stuck',title:'26 · Rollout stuck readiness',desc:'Deployment rollout stuck, new pod readiness 404.',pod:'payments',tasks:['Rollout status','Check probe logs','Rollback/fix probe (apply)'],hint:'rollout status, describe new pod, logs.',out:{'get pods':'payments-new 0/1 Running, payments-old 1/1 Running','logs':'Readiness probe failed: HTTP 404 /healthz, app serves /health'}}
+
 
 
 
