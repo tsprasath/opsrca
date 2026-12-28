@@ -15,13 +15,37 @@ OpsRCA is an incident root-cause agent for DevOps/SRE engineers, built by Prasat
 - **OCI Vault runtime secrets** — scratch-to-end guide with real-time rotation validation
 - **Postmortem generator** — timeline + blameless Markdown export
 
+## Develop
+Requires Node 22.12 or newer.
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # static site into dist/
+npm test           # smoke tests against dist/
+```
+
+## Project layout
+```text
+src/pages/         site pages (Astro): home, product, demo, simulator, docs, security, pricing, legal
+src/layouts/       Base layout with SEO, JSON-LD, header, footer
+src/components/    Header, Footer, PageHero, Cta, Icon
+src/styles/        design tokens and components (global.css), app styles for demo and simulator
+src/fragments/     interactive demo, simulator, film, chat markup and SVG diagrams
+src/data/          site facts and navigation, docs index
+public/js/         browser engines: analyzer, simulator, film, chat, usage events
+public/            favicon, og.png, robots.txt, .well-known/security.txt
+api/chat.rs        Rust chatbot function
+docs/              Markdown docs, also rendered at /docs
+tests/smoke.mjs    release smoke test
+```
+
 ## Deploy
 ```bash
 npm i -g vercel
 vercel login
 vercel --prod
 ```
-Static `index.html` plus the Rust function `api/chat.rs`. See [Deployment](docs/deployment.md).
+Astro builds the static site into `dist/`, and Vercel builds the Rust function `api/chat.rs`. See [Deployment](docs/deployment.md).
 
 ## Documentation
 - [Architecture](docs/architecture.md)

@@ -6,7 +6,7 @@ No database, no accounts, no log storage in the beta.
 ## System overview
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Browser["Browser (logs never leave)"]
     RCA["Rule-engine RCA<br/>37 patterns"]
     PM["Postmortem generator<br/>timeline to Markdown"]

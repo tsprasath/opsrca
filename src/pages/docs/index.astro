@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Cta from '../../components/Cta.astro';
+import { getDocs } from '../../data/docs';
+const docs = await getDocs();
+---
+<Base title="Documentation" description="OpsRCA documentation: architecture, chatbot API, incident patterns, simulator labs, OCI reference architectures and deployment.">
+  <PageHero kicker="Documentation" title="Docs" lede="Architecture, API reference and the OCI guides. The same Markdown lives in the GitHub repository." crumbs={[{ label: 'Docs' }]} />
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="grid grid-2">
+        {docs.map((d) => (
+          <a class="card reveal" href={`/docs/${d.id}/`} style="text-decoration:none;display:block">
+            <h3 style="color:var(--text)">{d.title}</h3>
+            <p>{d.summary}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Cta title="Questions about the docs?" text="Open an issue on GitHub or email us. Corrections are welcome." href="/contact/" label="Contact us" />
+</Base>

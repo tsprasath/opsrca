@@ -1,0 +1,15 @@
+---
+interface Props { title?: string; text?: string; href?: string; label?: string }
+const { title = 'Run your next incident through OpsRCA', text = 'Free in public beta. No sign-up, no card. Your logs stay in your browser.', href = '/demo/', label = 'Try the live demo' } = Astro.props;
+---
+<section class="section-tight">
+  <div class="wrap">
+    <div class="cta-band">
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href={href}>{label}</a>
+    </div>
+  </div>
+</section>

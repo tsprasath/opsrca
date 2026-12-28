@@ -1,0 +1,1 @@
+{"name":"opsrca","private":true,"type":"module","version":"0.2.0","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview","test":"node tests/smoke.mjs"},"dependencies":{"@astrojs/sitemap":"^3.7.8","@fontsource/ibm-plex-mono":"^6.0.1","@fontsource/ibm-plex-sans":"^6.0.1","astro":"^7.5.3","mermaid":"^13.0.0"}}

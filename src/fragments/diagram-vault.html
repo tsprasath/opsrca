@@ -1,0 +1,36 @@
+<figure class="dg-fig">
+<svg class="dg" viewBox="0 0 1000 390" role="img" aria-labelledby="dg3t dg3d" xmlns="http://www.w3.org/2000/svg">
+  <title id="dg3t">OCI Vault to OKE runtime secret flow</title>
+  <desc id="dg3d">A secret in OCI Vault is authorised by workload identity, mounted into the pod by the Secrets Store CSI driver, watched by the app, which builds a new database pool, health-checks it, swaps it in and closes the old pool.</desc>
+  <defs><marker id="dgar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f84a3"/></marker></defs>
+
+  <rect class="box v" x="20" y="30" width="205" height="84" rx="10"/>
+  <text class="t" x="36" y="58">1 · OCI Vault secret</text><text class="s" x="36" y="80">Pending → Current → Previous</text><text class="s" x="36" y="98">customer-managed key</text>
+  <rect class="box a" x="275" y="30" width="205" height="84" rx="10"/>
+  <text class="t" x="291" y="58">2 · Workload identity</text><text class="s" x="291" y="80">cluster + namespace + SA</text><text class="s" x="291" y="98">least-privilege policy</text>
+  <rect class="box c" x="530" y="30" width="205" height="84" rx="10"/>
+  <text class="t" x="546" y="58">3 · Secrets Store CSI</text><text class="s" x="546" y="80">+ OCI provider</text><text class="s" x="546" y="98">rotation poll ~2 min</text>
+  <rect class="box g" x="785" y="30" width="195" height="84" rx="10"/>
+  <text class="t" x="801" y="58">4 · Pod volume</text><text class="s" x="801" y="80">/mnt/secrets/db-password</text><text class="s" x="801" y="98">tmpfs file, not an env var</text>
+  <path class="ln" d="M225 72 H275"/><path class="ln" d="M480 72 H530"/><path class="ln" d="M735 72 H785"/>
+  <path class="ln" d="M882 114 V170"/>
+
+  <rect class="box g" x="785" y="170" width="195" height="84" rx="10"/>
+  <text class="t" x="801" y="198">5 · App watches file</text><text class="s" x="801" y="220">checksum changed → reload</text>
+  <rect class="box c" x="530" y="170" width="205" height="84" rx="10"/>
+  <text class="t" x="546" y="198">6 · New DB pool</text><text class="s" x="546" y="220">built from the new value</text>
+  <rect class="box a" x="275" y="170" width="205" height="84" rx="10"/>
+  <text class="t" x="291" y="198">7 · Health check, swap</text><text class="s" x="291" y="220">only swap when healthy</text>
+  <rect class="box" x="20" y="170" width="205" height="84" rx="10"/>
+  <text class="t" x="36" y="198">8 · Close old pool</text><text class="s" x="36" y="220">no redeploy, no restart</text>
+  <path class="ln" d="M785 212 H735"/><path class="ln" d="M530 212 H480"/><path class="ln" d="M275 212 H225"/>
+
+  <rect class="box g dash" x="20" y="290" width="640" height="64" rx="10"/>
+  <text class="t" x="36" y="316">Validate</text>
+  <text class="s" x="36" y="338">sha256sum of the mounted file and /health secretVersionHash. Never print the value.</text>
+  <rect class="box a" x="680" y="290" width="300" height="64" rx="10"/>
+  <text class="t" x="696" y="316">OCI Audit</text>
+  <text class="s" x="696" y="338">logs every secret-bundle read</text>
+</svg>
+<figcaption>Env vars are a snapshot at pod start. A mounted file plus a file watcher is what makes a Vault change show up live.</figcaption>
+</figure>

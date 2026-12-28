@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+const faqs = [
+  { q: 'Will the beta stay free?', a: 'The analyzer, simulator and chatbot are free for everyone during the public beta. If that changes we will say so on this page well ahead of time, and the core analyzer is intended to remain usable without an account.' },
+  { q: 'When will team and enterprise plans exist?', a: 'There is no date and no pricing yet. They are planned, and what we build first depends on what beta users ask for.' },
+  { q: 'Can I get early access to planned features?', a: 'Yes. Email us with what your team needs and we will keep you in the loop and ask for feedback.' },
+];
+---
+<Base title="Pricing" description="OpsRCA is free during the public beta. Team and enterprise plans are planned. See what is available now and what is not committed yet.">
+  <PageHero
+    kicker="Pricing"
+    title="Free while we learn from real incidents"
+    lede="No sign-up, no card. Use OpsRCA on your next incident, then tell us what worked and which pattern to add next."
+    crumbs={[{ label: 'Pricing' }]}
+  />
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="pricing">
+        <div class="price-card featured">
+          <span class="plan">Public beta <span class="pop">AVAILABLE NOW</span></span>
+          <div class="amount">₹0 <small>for everyone</small></div>
+          <p class="for">For every DevOps and SRE engineer on call</p>
+          <ul>
+            <li>Ranked root-cause analysis, {site.stats.patterns} patterns</li>
+            <li>Diagnostic commands with one-click copy</li>
+            <li>Postmortem Markdown export</li>
+            <li>{site.stats.labs} simulator labs</li>
+            <li>Chatbot panel and public API</li>
+            <li>Logs stay in your browser</li>
+          </ul>
+          <a class="btn btn-primary" href="/demo/">Use OpsRCA free</a>
+        </div>
+        <div class="price-card">
+          <span class="plan">Team</span>
+          <div class="amount">Planned</div>
+          <p class="for">For on-call teams sharing incidents</p>
+          <ul>
+            <li>Slack and PagerDuty intake</li>
+            <li>Saved incident history per service</li>
+            <li>Shared postmortem templates</li>
+            <li>Deploy and change correlation</li>
+          </ul>
+          <a class="btn btn-ghost" href={`mailto:${site.email}?subject=Team%20plan%20interest`}>Tell us what you need</a>
+        </div>
+        <div class="price-card">
+          <span class="plan">Enterprise</span>
+          <div class="amount">Planned</div>
+          <p class="for">For regulated and large organizations</p>
+          <ul>
+            <li>SSO / SAML and audit logs</li>
+            <li>Private deployment option</li>
+            <li>Data processing agreement</li>
+            <li>Security review support</li>
+          </ul>
+          <a class="btn btn-ghost" href={`mailto:${site.email}?subject=Enterprise%20interest`}>Start a conversation</a>
+        </div>
+      </div>
+      <p style="color:var(--faint);font-size:.9rem;margin-top:18px">Team and Enterprise are not available yet. Listed items are plans, not commitments, and have no dates or prices.</p>
+    </div>
+  </section>
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">FAQ</p><h2>Pricing questions</h2></div>
+      <div class="faq-list">
+        {faqs.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+      </div>
+    </div>
+  </section>
+</Base>

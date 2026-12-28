@@ -1,0 +1,56 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getDocs } from '../../data/docs';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const docs = await getDocs();
+  return docs.map((d) => ({ params: { slug: d.id }, props: { doc: d, all: docs } }));
+}
+const { doc, all } = Astro.props;
+const { Content } = await render(doc.entry);
+const description = doc.summary || site.description;
+---
+<Base title={doc.title} description={description}>
+  <div class="wrap">
+    <div class="doc-layout">
+      <nav class="doc-nav" aria-label="Documentation">
+        <h2>Docs</h2>
+        <a href="/docs/">All docs</a>
+        {all.map((d) => <a href={`/docs/${d.id}/`} aria-current={d.id === doc.id ? 'page' : undefined}>{d.title}</a>)}
+      </nav>
+      <article class="prose">
+        <p class="crumbs" style="margin-bottom:18px"><a href="/">Home</a> / <a href="/docs/">Docs</a> / <span>{doc.title}</span></p>
+        <Content />
+        <p style="margin-top:3em;font-size:.9rem"><a href={`${site.github}/blob/main/docs/${doc.id}.md`} rel="noopener">Edit this page on GitHub</a></p>
+      </article>
+    </div>
+  </div>
+  <script>
+    const blocks = Array.from(document.querySelectorAll<HTMLElement>('pre code.language-mermaid, pre[data-language="mermaid"]'));
+    if (blocks.length) {
+      const { default: mermaid } = await import('mermaid');
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'dark',
+        themeVariables: { fontFamily: 'IBM Plex Sans, system-ui, sans-serif', primaryColor: '#0d1522', primaryBorderColor: '#4ade80', primaryTextColor: '#e8eef7', lineColor: '#6f84a3', background: '#020617' },
+      });
+      const nodes: HTMLElement[] = [];
+      for (const b of blocks) {
+        const pre = b.tagName === 'PRE' ? b : (b.closest('pre') as HTMLElement);
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.textContent = (pre.textContent ?? '').trim();
+        pre.replaceWith(div);
+        nodes.push(div);
+      }
+      await mermaid.run({ nodes });
+      nodes.forEach((n, i) => {
+        const svg = n.querySelector('svg');
+        if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Diagram ' + (i + 1) + ' of this page'); }
+      });
+    }
+  </script>
+</Base>

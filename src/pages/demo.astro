@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import '../styles/legacy-app.css';
+import analyzer from '../fragments/analyzer.html?raw';
+---
+<Base title="Live demo" description="Run a root-cause analysis in your browser. Paste an alert or pick a sample incident, get ranked causes, commands and a postmortem draft. Nothing is uploaded.">
+  <PageHero
+    kicker="Live demo"
+    title="Analyze an incident in your browser"
+    lede="Pick a sample or paste your own alert. The rule engine runs locally, so nothing you paste here is uploaded."
+    crumbs={[{ label: 'Live demo' }]}
+  />
+  <Fragment set:html={analyzer} />
+  <section id="patterns" class="section-tight">
+    <div class="wrap">
+      <p class="kicker">Pattern library</p>
+      <h2>Patterns the engine detects today</h2>
+      <p class="section-lede">Select a pattern to load a matching sample into the analyzer.</p>
+      <div class="pattern-grid" id="patternGrid"></div>
+    </div>
+  </section>
+  <script is:inline src="/js/analyzer.js" defer></script>
+</Base>

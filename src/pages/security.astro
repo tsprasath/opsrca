@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../data/site';
+---
+<Base title="Security" description="How OpsRCA handles your data: client-side analysis, no accounts, strict browser security headers, and a clear list of what is not yet certified.">
+  <PageHero
+    kicker="Security and privacy"
+    title="Incident data is sensitive. We treat it that way."
+    lede="OpsRCA is built so the default is that your logs never leave your machine. This page states what is built today and what is not."
+    crumbs={[{ label: 'Security' }]}
+  />
+
+  <section class="section-tight">
+    <div class="wrap">
+      <h2 class="sr-only">At a glance</h2>
+      <div class="grid grid-3">
+        <div class="card feature reveal">
+          <div class="icon"><Icon name="lock" /></div>
+          <h3>Client-side analysis</h3>
+          <p>The analyzer, postmortem generator and simulator run in your browser. What you paste there is not uploaded or stored.</p>
+        </div>
+        <div class="card feature reveal">
+          <div class="icon c"><Icon name="layers" /></div>
+          <h3>Small attack surface</h3>
+          <p>No accounts, no database and no log storage. The only server code is one stateless function for the chatbot.</p>
+        </div>
+        <div class="card feature reveal">
+          <div class="icon a"><Icon name="shield" /></div>
+          <h3>Hardened delivery</h3>
+          <p>HTTPS everywhere, a strict Content-Security-Policy, and fonts and scripts served from our own origin.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="split" style="align-items:start">
+        <div>
+          <p class="kicker">Data handling</p>
+          <h2>What happens to what you paste</h2>
+          <p class="section-lede">Three paths, described exactly as they work.</p>
+        </div>
+        <div class="prose">
+          <p><strong>Analyzer, postmortem and simulator.</strong> Processed in your browser tab. No network request carries your input.</p>
+          <p><strong>Chatbot.</strong> The text you type in the chat panel is sent to <code>/api/chat</code>, matched against rules in memory and answered. The function code does not write it anywhere. Hosting infrastructure may record request metadata such as time, path and IP address under the host's own policies.</p>
+          <p><strong>Usage analytics.</strong> We use Vercel Web Analytics with named events such as <code>analyze_click</code> or <code>lab_start</code>. Events never include log content. The site sets no cookies.</p>
+          <p>Even so, remove secrets, tokens and personal data before pasting any output.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Controls in place</p>
+        <h2>Browser and transport security</h2>
+      </div>
+      <div class="prose">
+        <table>
+          <thead><tr><th>Control</th><th>Detail</th></tr></thead>
+          <tbody>
+            <tr><td>Transport</td><td>HTTPS with TLS managed by the hosting platform</td></tr>
+            <tr><td>Content-Security-Policy</td><td>Scripts and styles limited to our own origin, <code>connect-src 'self'</code>, framing denied</td></tr>
+            <tr><td>Other headers</td><td><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, strict <code>Referrer-Policy</code>, restrictive <code>Permissions-Policy</code></td></tr>
+            <tr><td>Third parties</td><td>No third-party fonts, trackers or ad scripts. Fonts are self-hosted</td></tr>
+            <tr><td>Dependencies</td><td>Versions pinned in lockfiles, built from a public repository</td></tr>
+            <tr><td>Disclosure</td><td>Published <a href="/.well-known/security.txt">security.txt</a> and a named contact</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Not yet in place</h3>
+          <p style="margin-bottom:14px">Stated plainly, so you can decide what fits your risk model:</p>
+          <ul class="checklist no">
+            <li>No SOC 2, ISO 27001 or other third-party certification</li>
+            <li>No independent penetration test report yet</li>
+            <li>No uptime SLA or public status page during the beta</li>
+            <li>No single sign-on, audit logs or data processing agreement, because there are no accounts yet</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Report a vulnerability</h3>
+          <p style="margin-bottom:14px">Email <a href={`mailto:${site.email}?subject=Security%20report`}>{site.email}</a> with steps to reproduce. We aim to acknowledge within three business days and will credit reporters who want it. Please do not test against other users' data or run denial-of-service tests.</p>
+          <a class="btn btn-ghost btn-sm" href="/.well-known/security.txt">View security.txt</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Cta title="Questions from your security team?" text="Send them over. We will answer in writing and update this page where it helps others." href="/contact/" label="Contact us" />
+</Base>

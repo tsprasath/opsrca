@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+<Base title="Terms of use" description="Terms for using the OpsRCA public beta, including the limits of rule-based guidance.">
+  <PageHero kicker="Legal" title="Terms of use" lede="Last updated: December 28, 2026." crumbs={[{ label: 'Terms' }]} />
+  <section class="section-tight">
+    <div class="wrap-narrow prose">
+      <div class="callout"><b>Draft for the public beta.</b> These terms have not been reviewed by counsel. Governing law and dispute terms will be confirmed before general availability.</div>
+
+      <h2 style="border:0">1. The service</h2>
+      <p>OpsRCA provides incident analysis guidance, a postmortem drafting tool, a chatbot and training simulations. It is offered free during the public beta.</p>
+
+      <h2>2. Guidance, not certainty</h2>
+      <p>Results come from rule-based pattern matching. Confidence scores are not statistical probabilities. You are responsible for verifying any diagnosis and for every change you make to your systems. Do not apply commands to production without reviewing them.</p>
+
+      <h2>3. Acceptable use</h2>
+      <ul>
+        <li>Do not attempt to disrupt, overload or probe the service beyond normal use.</li>
+        <li>Do not submit data you are not allowed to share. Remove secrets and personal data first.</li>
+        <li>Do not use the service to build a competing dataset by automated scraping.</li>
+      </ul>
+
+      <h2>4. Your content</h2>
+      <p>You keep all rights to what you enter. We do not claim ownership and do not store analyzer input.</p>
+
+      <h2>5. Our content</h2>
+      <p>The site, pattern library, labs and documentation are provided for your use. Source and licensing terms for the repository are stated in the <a href={site.github} rel="noopener">GitHub project</a>.</p>
+
+      <h2>6. No warranty</h2>
+      <p>The beta is provided "as is" and "as available", without warranties of any kind, including accuracy, availability or fitness for a particular purpose.</p>
+
+      <h2>7. Limitation of liability</h2>
+      <p>To the extent permitted by law, we are not liable for indirect or consequential damages, or for losses arising from actions taken based on the service's output.</p>
+
+      <h2>8. Changes and termination</h2>
+      <p>We may change or discontinue features during the beta. We will update these terms and the date above when they change.</p>
+
+      <h2>9. Contact</h2>
+      <p>Questions about these terms: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+  </section>
+</Base>

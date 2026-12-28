@@ -1,0 +1,22 @@
+  <section id="simulator">
+    <div class="wrap">
+      
+      <div id="sim-labs" style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0"></div>
+      <div style="background:#020617;border:1px solid #1e293b;border-radius:16px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;background:#0f172a;border-bottom:1px solid #1e293b">
+          <div><b id="sim-title">Pick a lab</b><div id="sim-desc" style="color:#94a3b8;font-size:13px;margin-top:4px"></div></div>
+          <div style="font-family:monospace;color:#38bdf8"><span id="sim-timer">00:00</span> · Score <span id="sim-score">0</span></div>
+        </div>
+        <div id="sim-term" role="log" aria-live="polite" tabindex="0" style="height:340px;overflow:auto;padding:16px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.65;color:#dbeafe;white-space:pre-wrap"></div>
+        <div style="display:flex;gap:8px;padding:12px;border-top:1px solid #1e293b;background:#0b1220">
+          <span style="font-family:monospace;color:#4ade80;padding-top:10px">student@opsrca $</span>
+          <input id="sim-input" aria-label="Terminal command" placeholder="kubectl get pods" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;background:#020617;color:#e5e7eb;border:1px solid #334155;border-radius:10px;padding:11px;font-family:monospace">
+          <button id="sim-run" class="btn btn-primary" type="button">Run</button>
+          <button id="sim-hint" class="btn btn-ghost" type="button">Hint</button>
+          <button id="sim-check" class="btn btn-ghost" type="button">Check</button>
+        </div>
+      </div>
+      <div id="sim-tasks" style="margin-top:14px;color:#cbd5e1;font-size:14px;line-height:1.8"></div>
+      <p style="color:#94a3b8;font-size:13px;margin-top:10px">Try: <code>kubectl get pods</code> · <code>kubectl describe pod payments-api</code> · <code>kubectl logs payments-api --previous</code> · <code>help</code></p>
+    </div>
+  </section>

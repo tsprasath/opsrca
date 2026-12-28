@@ -1,0 +1,59 @@
+<figure class="dg-fig">
+<svg class="dg" viewBox="0 0 1000 590" role="img" aria-labelledby="dg2t dg2d" xmlns="http://www.w3.org/2000/svg">
+  <title id="dg2t">OCI Zero Trust architecture</title>
+  <desc id="dg2d">Traffic flows from users through WAF, load balancer and network firewall into hub and spoke VCNs with private OKE, database and endpoint subnets, with ZPR allowing only app to database. Four pillars cover identity, data, detection and operations.</desc>
+  <defs><marker id="dgar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f84a3"/></marker></defs>
+
+  <rect class="box c" x="20" y="20" width="200" height="56" rx="10"/>
+  <text class="t" x="36" y="45">Users / devices</text><text class="s" x="36" y="64">MFA · SSO · ZTNA</text>
+  <rect class="box a" x="270" y="20" width="200" height="56" rx="10"/>
+  <text class="t" x="286" y="45">OCI WAF + DDoS</text><text class="s" x="286" y="64">edge filtering</text>
+  <rect class="box c" x="520" y="20" width="200" height="56" rx="10"/>
+  <text class="t" x="536" y="45">Public load balancer</text><text class="s" x="536" y="64">TLS · OCI Certificates</text>
+  <rect class="box r" x="770" y="20" width="210" height="56" rx="10"/>
+  <text class="t" x="786" y="45">Network Firewall</text><text class="s" x="786" y="64">DMZ VCN</text>
+  <path class="ln" d="M220 48 H270"/><path class="ln" d="M470 48 H520"/><path class="ln" d="M720 48 H770"/>
+  <path class="ln" d="M875 76 V100 H150 V160"/>
+  <text class="m" x="520" y="94" text-anchor="middle">only allowed ingress is routed on</text>
+
+  <rect class="zone" x="20" y="112" width="960" height="270" rx="14"/>
+  <text class="k" x="962" y="136" text-anchor="end">HUB VCN → SPOKE VCNs (PER ENV / APP)</text>
+
+  <rect class="box g" x="40" y="160" width="260" height="110" rx="10"/>
+  <text class="t" x="56" y="186">Private OKE subnet</text>
+  <text class="s" x="56" y="208">no public IP · NSG per tier</text>
+  <text class="s" x="56" y="228">NetworkPolicy · Pod Security</text>
+  <text class="s" x="56" y="248">workload identity</text>
+  <rect class="box v" x="420" y="160" width="260" height="110" rx="10"/>
+  <text class="t" x="436" y="186">Private DB subnet</text>
+  <text class="s" x="436" y="208">ADB / DB · Data Safe</text>
+  <text class="s" x="436" y="228">no route to the internet</text>
+  <text class="s" x="436" y="248">encrypted with customer keys</text>
+  <rect class="box c" x="720" y="160" width="240" height="110" rx="10"/>
+  <text class="t" x="736" y="186">Private endpoints</text>
+  <text class="s" x="736" y="208">Object Storage · Vault</text>
+  <text class="s" x="736" y="228">Service Gateway + NAT</text>
+  <text class="s" x="736" y="248">FastConnect / DRG to on-prem</text>
+
+  <path class="ln both" d="M300 215 H420"/>
+  <text class="m" x="360" y="206" text-anchor="middle">ZPR</text>
+  <text class="m" x="360" y="236" text-anchor="middle">app → db</text>
+  <rect class="box r dash" x="40" y="294" width="640" height="34" rx="8"/>
+  <text class="s" x="56" y="316">ZPR intent policy: only app → db is allowed, every other path is denied.</text>
+  <text class="s" x="40" y="360">Admin access goes through Bastion. No SSH from the internet, no long-lived keys.</text>
+
+  <rect class="box g" x="20" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="36" y="436">Identity</text>
+  <text class="s" x="36" y="462">IAM Domains + MFA</text><text class="s" x="36" y="484">Least-privilege policies</text><text class="s" x="36" y="506">Compartments per env</text><text class="s" x="36" y="528">Dynamic groups / workload ID</text><text class="s" x="36" y="550">Bastion for admin</text>
+  <rect class="box v" x="265" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="281" y="436">Data</text>
+  <text class="s" x="281" y="462">Vault / KMS customer keys</text><text class="s" x="281" y="484">TLS everywhere</text><text class="s" x="281" y="506">Data Safe</text><text class="s" x="281" y="528">Immutable backups</text><text class="s" x="281" y="550">OCIR scanned, signed images</text>
+  <rect class="box a" x="510" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="526" y="436">Detect</text>
+  <text class="s" x="526" y="462">Cloud Guard</text><text class="s" x="526" y="484">Security Zones</text><text class="s" x="526" y="506">Vulnerability Scanning</text><text class="s" x="526" y="528">Audit + VCN Flow Logs</text><text class="s" x="526" y="550">Logging Analytics</text>
+  <rect class="box c" x="755" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="771" y="436">Operate</text>
+  <text class="s" x="771" y="462">Logging / Monitoring</text><text class="s" x="771" y="484">Events + Notifications</text><text class="s" x="771" y="506">Connector Hub → SIEM</text><text class="s" x="771" y="528">Terraform + Argo CD</text><text class="s" x="771" y="550">Auto-remediation, approved</text>
+</svg>
+<figcaption>OCI Zero Trust: verify identity first, keep the network private, segment with ZPR, and detect continuously.</figcaption>
+</figure>

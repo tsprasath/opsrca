@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../data/site';
+const principles = [
+  { t: 'Private by default', d: 'Incident data is sensitive. Analysis happens on your machine unless you choose otherwise.' },
+  { t: 'Deterministic before generative', d: 'Rules you can read and verify come first. Any future AI layer sits on top of them, not in place of them.' },
+  { t: 'Evidence over confidence theater', d: 'Every ranked cause shows why it ranked and how to confirm or rule it out.' },
+  { t: 'Honest about limits', d: 'Scores are guidance. We say what is not built, certified or promised.' },
+];
+---
+<Base title="About" description="OpsRCA is built by a DevOps practitioner to make the first ten minutes of an incident faster and calmer.">
+  <PageHero kicker="About" title="Built by someone who carries the pager" lede="OpsRCA exists to make the first ten minutes of an incident faster and calmer, and the postmortem easier to write." crumbs={[{ label: 'About' }]} />
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="split" style="align-items:start">
+        <div class="prose">
+          <h2 style="border:0;margin-top:0">Why OpsRCA</h2>
+          <p>During an incident the same questions repeat: what changed, what is the cheapest check that splits the possibilities, and what is safe to try first. Experienced engineers carry those checks in their heads. OpsRCA writes them down as patterns anyone on call can use.</p>
+          <p>The result is a tool that points at the likely cause, shows the evidence and gives you the commands to confirm. After the incident it helps you capture the timeline and draft a blameless postmortem while the details are fresh.</p>
+        </div>
+        <div class="card">
+          <h3>{site.author}</h3>
+          <p style="color:var(--green);font-weight:600;margin-bottom:10px">{site.authorRole}</p>
+          <p>Twelve-plus years in DevOps, with a focus on OCI and OKE microservices. OpsRCA grew out of incident patterns seen in production.</p>
+          <p style="margin-top:14px"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Principles</p><h2>How we make decisions</h2></div>
+      <div class="grid grid-4">
+        {principles.map((p) => (<div class="card reveal"><h3>{p.t}</h3><p>{p.d}</p></div>))}
+      </div>
+    </div>
+  </section>
+  <Cta title="Help shape the pattern library" text="Tell us which incident cost you the most time. It may become the next pattern." href="/contact/" label="Share an incident" />
+</Base>

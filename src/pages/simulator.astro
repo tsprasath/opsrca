@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import '../styles/legacy-app.css';
+import simulator from '../fragments/simulator.html?raw';
+import { site } from '../data/site';
+---
+<Base title="Incident simulator" description="26 break-it incident labs in a browser terminal. Investigate with kubectl, apply the fix and get checked. Free, no sign-up.">
+  <PageHero
+    kicker="Break-it simulator"
+    title="Break a cluster. Fix it. Get checked."
+    lede={`${site.stats.labs} realistic incident drills in your browser. Investigate with kubectl, apply the fix, and the checker tells you what still fails. Original OpsRCA scenarios for CKA-style troubleshooting and real on-call skills.`}
+    crumbs={[{ label: 'Simulator' }]}
+  />
+  <Fragment set:html={simulator} />
+  <script is:inline src="/js/simulator.js" defer></script>
+</Base>

@@ -1,0 +1,26 @@
+---
+import { site, footerCols } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">&gt;_</span><span>Ops<span class="rca">RCA</span></span></a>
+        <p>Incident root-cause analysis for DevOps and SRE teams. Currently in free public beta.</p>
+      </div>
+      {footerCols.map((col) => (
+        <div>
+          <h2>{col.title}</h2>
+          <ul>
+            {col.links.map((l) => <li><a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} {site.name}. Confidence scores are rule-based guidance. Verify with the diagnostic commands before acting in production.</span>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,183 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Cta from '../components/Cta.astro';
+import filmHtml from '../fragments/film.html?raw';
+import systemDiagram from '../fragments/diagram-system.html?raw';
+import { site } from '../data/site';
+
+const faqs = [
+  { q: 'Do my logs leave my browser?', a: 'No. The RCA engine, postmortem generator and simulator run entirely in your browser, and nothing you paste there is uploaded or stored. The chatbot is the one exception: the text you type into the chat panel is sent to a stateless function that answers and keeps nothing. Still, remove secrets and tokens before pasting anything.' },
+  { q: 'Is this an AI model?', a: 'Not today. OpsRCA uses deterministic rule engines written from real on-call patterns, so the same input always gives the same answer. An LLM explanation layer is on the roadmap, with the rules kept as the guardrail and secret redaction applied first.' },
+  { q: 'How accurate are the confidence scores?', a: 'They are rule-based guidance, not statistical probabilities. Each ranked cause links to the evidence lines that triggered it and to commands you can run to confirm or rule it out. Verify before acting in production.' },
+  { q: 'Which platforms are covered?', a: 'Kubernetes, OpenShift, AWS, Azure, GCP, OCI, CI/CD pipelines, databases, networking and Linux VMs, plus Terraform and Argo CD / GitOps failures.' },
+  { q: 'What does it cost?', a: 'It is free during the public beta, with no sign-up. Team and enterprise plans are planned. See the pricing page for what is committed and what is not.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: site.name,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any (web)',
+    url: site.url,
+    description: site.description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base title="Home" home jsonLd={jsonLd}>
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="badge"><i></i> Public beta · built by a DevOps lead</span>
+        <h1>Paste the alert.<br />Get the <span class="hl">root cause</span>.</h1>
+        <p class="lede">OpsRCA is an incident RCA agent for DevOps and SRE teams. Drop in a log, alert or error. It ranks the likely causes with evidence, gives you mitigation and exact diagnostic commands, and drafts a blameless postmortem.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-lg" href="/demo/">Try the live demo</a>
+          <a class="btn btn-ghost btn-lg" href="/product/">See how it works</a>
+        </div>
+      </div>
+      <div class="terminal" role="img" aria-label="Example OpsRCA output for a high CPU and memory alert">
+        <div class="term-head"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#4ade80"></i><span>opsrca: example output</span></div>
+        <pre class="term-body"><span class="t-dim">$</span> opsrca analyze alert.txt
+<span class="t-red">▲ P2</span> CPU and memory utilization
+   is high in a VM <span class="t-dim">(prod)</span>
+
+<span class="t-cyan">Ranked root causes</span>
+ <span class="t-green">88%</span> Runaway process / memory leak
+ <span class="t-amber">72%</span> Traffic spike or batch job
+ <span class="t-amber">64%</span> Undersized VM
+ <span class="t-dim">55%</span> Swap / disk I/O saturation
+
+<span class="t-cyan">Mitigate now</span>
+ → top -o %MEM · ps aux --sort=-%mem
+ → Restart leaking service, kill stuck job
+ → Scale VM if saturation is sustained
+
+<span class="t-green">✓</span> Postmortem draft ready to copy</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-bottom:12px">
+    <div class="stats">
+      <div class="stat"><b>{site.stats.patterns}</b><span>incident patterns</span></div>
+      <div class="stat"><b>{site.stats.labs}</b><span>break-it simulator labs</span></div>
+      <div class="stat"><b>{site.stats.platforms}</b><span>platform families covered</span></div>
+      <div class="stat"><b>0</b><span>logs uploaded by the analyzer</span></div>
+    </div>
+    <div class="chips" style="margin-top:22px" aria-label="Supported platforms">
+      <span>Kubernetes</span><span>OpenShift</span><span>AWS</span><span>Azure</span><span>GCP</span><span>OCI</span><span>CI/CD</span><span>Terraform</span><span>Argo CD</span><span>Databases</span><span>Linux VM</span>
+    </div>
+  </div>
+
+  <Fragment set:html={filmHtml} />
+  <script is:inline src="/js/film.js" defer></script>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Platform</p>
+        <h2>Everything an on-call engineer reaches for, in one place</h2>
+        <p class="section-lede">Built from real incident patterns across Kubernetes, cloud and CI/CD. Each piece works on its own, and together they cover the incident from page to postmortem.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card feature reveal">
+          <div class="icon"><Icon name="search" /></div>
+          <h3>Ranked root-cause analysis</h3>
+          <p>{site.stats.patterns} patterns matched against your evidence lines. You get ranked causes with a reason for each, mitigation to apply now, and the commands to verify.</p>
+          <a class="more" href="/product/#rca">How it works →</a>
+        </article>
+        <article class="card feature reveal">
+          <div class="icon c"><Icon name="doc" /></div>
+          <h3>Blameless postmortems</h3>
+          <p>Add a timeline and impact, and OpsRCA drafts the postmortem as Markdown, ready to paste into Confluence, Notion or GitHub.</p>
+          <a class="more" href="/demo/#postmortem">Try it →</a>
+        </article>
+        <article class="card feature reveal">
+          <div class="icon a"><Icon name="terminal" /></div>
+          <h3>Break-it simulator</h3>
+          <p>{site.stats.labs} realistic incident drills in a browser terminal. Investigate with kubectl, apply the fix and let the checker tell you what still fails.</p>
+          <a class="more" href="/simulator/">Start a lab →</a>
+        </article>
+        <article class="card feature reveal">
+          <div class="icon v"><Icon name="chat" /></div>
+          <h3>Instant chatbot</h3>
+          <p>A Rust function answers incident questions in milliseconds with likely cause and exact checks. There is no human queue, and an HTTP API you can call yourself.</p>
+          <a class="more" href="/docs/chatbot-api/">Read the API →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">How it works</p>
+        <h2>From pager to postmortem in three steps</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><span class="num">STEP 1</span><h3>Paste anything</h3><p>kubectl output, a CloudWatch or Azure Monitor alarm, a Jenkins or GitLab failure, a Terraform error or a database log. Messy real-world text is fine.</p></div>
+        <div class="step reveal"><span class="num">STEP 2</span><h3>Get ranked causes and commands</h3><p>Patterns are matched against your evidence and ranked with confidence, with mitigation now and kubectl, aws, az, gcloud and terraform commands to verify.</p></div>
+        <div class="step reveal"><span class="num">STEP 3</span><h3>Ship the postmortem</h3><p>Permanent fix, prevention alerts and a blameless draft. Copy it or download it as Markdown before the incident channel goes quiet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Architecture</p>
+        <h2>Small surface, easy to reason about</h2>
+        <p class="section-lede">Analysis runs locally in the browser. The only server code is one stateless Rust function for the chatbot. There is no database, no account system and no log storage.</p>
+      </div>
+      <Fragment set:html={systemDiagram} />
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="kicker">Security and privacy</p>
+          <h2>Private by design, honest about limits</h2>
+          <p class="section-lede" style="margin-bottom:22px">Incident data is sensitive, so the default is that it never leaves your machine. We say plainly what is built, and what is not yet.</p>
+          <a class="btn btn-ghost" href="/security/">Read the security page</a>
+        </div>
+        <ul class="checklist">
+          <li>Analyzer, postmortem and simulator run client-side</li>
+          <li>No accounts, no database, no log storage</li>
+          <li>Strict Content-Security-Policy and security headers</li>
+          <li>Fonts and scripts served from our own origin</li>
+          <li>Responsible-disclosure contact via security.txt</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">FAQ</p>
+        <h2>Questions teams ask first</h2>
+      </div>
+      <div class="faq-list">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

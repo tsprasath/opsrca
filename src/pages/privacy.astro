@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+<Base title="Privacy policy" description="What data OpsRCA processes, how it is used, and your choices. Draft policy for the public beta.">
+  <PageHero kicker="Legal" title="Privacy policy" lede="Last updated: December 28, 2026." crumbs={[{ label: 'Privacy' }]} />
+  <section class="section-tight">
+    <div class="wrap-narrow prose">
+      <div class="callout"><b>Draft for the public beta.</b> This policy describes how the service works today. It has not been reviewed by counsel and will be updated before general availability.</div>
+
+      <h2 style="border:0">Summary</h2>
+      <p>OpsRCA has no accounts and no database. The analyzer, postmortem generator and simulator run in your browser, and what you enter there is not sent to us.</p>
+
+      <h2>Who we are</h2>
+      <p>OpsRCA is operated by {site.author}. Contact: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+
+      <h2>Data we process</h2>
+      <table>
+        <thead><tr><th>Data</th><th>Purpose</th><th>Retention</th></tr></thead>
+        <tbody>
+          <tr><td>Text typed in the chatbot panel</td><td>Generate a reply. Sent to <code>/api/chat</code></td><td>Not stored by our code. Held in memory while the request runs</td></tr>
+          <tr><td>Request metadata (time, path, IP address, user agent)</td><td>Operate and secure the service</td><td>Recorded by the hosting provider under its own retention policy</td></tr>
+          <tr><td>Named usage events (for example <code>analyze_click</code>)</td><td>Understand which features are used</td><td>Per Vercel Web Analytics. Events never contain log content</td></tr>
+          <tr><td>Emails you send us</td><td>Reply and improve the product</td><td>Kept while the conversation is active, then deleted on request</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What we do not do</h2>
+      <ul>
+        <li>We do not sell personal data.</li>
+        <li>We do not use advertising or cross-site tracking, and the site sets no cookies.</li>
+        <li>We do not use text you enter to train machine-learning models.</li>
+      </ul>
+
+      <h2>Service providers</h2>
+      <p>The site is hosted on Vercel, which processes request data on our behalf. Mail is handled by our email provider.</p>
+
+      <h2>Your choices</h2>
+      <p>You can ask us to access, correct or delete emails you have sent us by writing to <a href={`mailto:${site.email}`}>{site.email}</a>. Because the analyzer stores nothing, there is nothing to delete for it.</p>
+
+      <h2>Your responsibility</h2>
+      <p>Remove secrets, credentials and personal data from anything you paste, particularly into the chatbot panel.</p>
+
+      <h2>Changes</h2>
+      <p>We will update the date above when this policy changes and describe material changes on this page.</p>
+    </div>
+  </section>
+</Base>

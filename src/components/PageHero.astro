@@ -1,0 +1,17 @@
+---
+interface Props { title: string; lede?: string; kicker?: string; crumbs?: { href?: string; label: string }[] }
+const { title, lede, kicker, crumbs = [] } = Astro.props;
+---
+<div class="page-hero">
+  <div class="wrap">
+    {crumbs.length > 0 && (
+      <p class="crumbs">
+        <a href="/">Home</a>
+        {crumbs.map((c) => (<>{' / '}{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}</>))}
+      </p>
+    )}
+    {kicker && <p class="kicker" style="margin-top:18px">{kicker}</p>}
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+  </div>
+</div>

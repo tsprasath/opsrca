@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Cta from '../components/Cta.astro';
+import systemDiagram from '../fragments/diagram-system.html?raw';
+import zeroTrust from '../fragments/diagram-zerotrust.html?raw';
+import vault from '../fragments/diagram-vault.html?raw';
+import { site } from '../data/site';
+
+const coverage = [
+  { t: 'Kubernetes', d: 'CrashLoopBackOff and OOMKilled, ImagePullBackOff, Pending and FailedScheduling, node affinity, PVC and multi-attach, stuck Terminating, no endpoints, Ingress 502/503, DNS, HPA, node NotReady and DiskPressure, rollouts, CronJobs.' },
+  { t: 'OpenShift', d: 'Route 503, SCC denials, degraded cluster operators, failed builds and image streams.' },
+  { t: 'GitOps and IaC', d: 'Argo CD sync errors and drift, Helm render failures, Terraform state locks, drift and quota errors, sealed and external secret failures.' },
+  { t: 'Data and messaging', d: 'Connection pool exhaustion, slow queries and lock waits, Kafka consumer lag, Redis memory pressure and evictions.' },
+  { t: 'Platform and network', d: 'TLS and certificate expiry, quota and rate limits, permission denied, disk full, VM CPU and memory saturation.' },
+  { t: 'OCI', d: 'Zero Trust checks (ZPR, Cloud Guard, Security Zones), Vault runtime secrets, OKE node and quota issues.' },
+];
+const curl = `curl -s -X POST ${site.url}/api/chat \\
+  -H 'Content-Type: application/json' \\
+  -d '{"message":"pod CrashLoopBackOff OOMKilled exit code 137"}'`;
+---
+<Base title="Product" description="What OpsRCA does: ranked root-cause analysis, blameless postmortems, a Rust chatbot API and 26 hands-on incident labs.">
+  <PageHero
+    kicker="Product"
+    title="Root cause first. Postmortem included."
+    lede="OpsRCA turns a raw alert into ranked causes, the commands to confirm them and a postmortem draft. The same pattern library powers the analyzer, the chatbot and the labs."
+    crumbs={[{ label: 'Product' }]}
+  />
+
+  <section id="rca" class="section-tight">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="kicker">Analyzer</p>
+          <h2>Ranked root-cause analysis</h2>
+          <p class="section-lede" style="margin-bottom:20px">Paste an alert, log or error and pick the platform. OpsRCA extracts the evidence lines, matches them against {site.stats.patterns} incident patterns and returns what to do next.</p>
+          <ul class="checklist">
+            <li>Ranked causes with a confidence score and the reason for each</li>
+            <li>Evidence lines highlighted from your own input</li>
+            <li>Mitigate-now steps and a permanent-fix plan</li>
+            <li>Diagnostic commands for kubectl, aws, az, gcloud, terraform and Linux, one click to copy</li>
+            <li>Prevention alerts to stop a repeat</li>
+          </ul>
+          <p style="margin-top:22px"><a class="btn btn-primary" href="/demo/">Open the analyzer</a></p>
+        </div>
+        <div class="terminal" role="img" aria-label="Example ranked causes">
+          <div class="term-head"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#4ade80"></i><span>ranked causes</span></div>
+          <pre class="term-body"><span class="t-red">▲ P1</span> payments-api CrashLoopBackOff
+
+<span class="t-green">91%</span> Memory limit too low / leak
+<span class="t-amber">68%</span> Bad release (rollback candidate)
+<span class="t-dim">41%</span> Dependency timeout at startup
+
+<span class="t-cyan">Verify</span>
+ kubectl describe pod payments-api
+ kubectl logs payments-api --previous</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Coverage</p>
+        <h2>What the pattern library covers</h2>
+        <p class="section-lede">Patterns are written from real on-call work and reviewed against the exact output engineers see.</p>
+      </div>
+      <div class="grid grid-3">
+        {coverage.map((c) => (
+          <div class="card reveal"><h3>{c.t}</h3><p>{c.d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="grid grid-3">
+        <article class="card feature reveal" id="postmortem">
+          <div class="icon c"><Icon name="doc" /></div>
+          <h3>Postmortem generator</h3>
+          <p>Build a timeline, add impact, and export blameless Markdown with summary, root cause, contributing factors and action items.</p>
+          <a class="more" href="/demo/#postmortem">Open →</a>
+        </article>
+        <article class="card feature reveal" id="simulator">
+          <div class="icon a"><Icon name="terminal" /></div>
+          <h3>Break-it simulator</h3>
+          <p>{site.stats.labs} labs with a browser terminal, task checker, hints, timer and score. Good for CKA-style practice and on-call onboarding.</p>
+          <a class="more" href="/simulator/">Start a lab →</a>
+        </article>
+        <article class="card feature reveal" id="chatbot">
+          <div class="icon v"><Icon name="chat" /></div>
+          <h3>Chatbot API</h3>
+          <p>One endpoint, one JSON body. A Rust function with {site.stats.chatRules} rules answers in milliseconds with likely cause and exact checks.</p>
+          <a class="more" href="/docs/chatbot-api/">API reference →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="kicker">API</p>
+          <h2>Call it from your own tooling</h2>
+          <p class="section-lede">Wire the chatbot into a runbook, a ChatOps command or a pager workflow. The endpoint is stateless and returns JSON.</p>
+          <a class="btn btn-ghost" href="/docs/chatbot-api/">Chatbot API docs</a>
+        </div>
+        <div class="terminal">
+          <div class="term-head"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#4ade80"></i><span>POST /api/chat</span></div>
+          <pre class="term-body">{curl}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Architecture</p>
+        <h2>How OpsRCA is built</h2>
+      </div>
+      <Fragment set:html={systemDiagram} />
+    </div>
+  </section>
+
+  <section class="section-alt" id="oci">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Reference architectures</p>
+        <h2>OCI blueprints from production experience</h2>
+        <p class="section-lede">Two guides written for OKE microservices on Oracle Cloud. Each has full steps and verification checklists in the docs.</p>
+      </div>
+      <Fragment set:html={zeroTrust} />
+      <p style="margin:12px 0 44px"><a href="/docs/oci-zero-trust/">Read the OCI Zero Trust guide →</a></p>
+      <Fragment set:html={vault} />
+      <p style="margin:12px 0 0"><a href="/docs/oci-vault-oke-realtime/">Read the OCI Vault runtime secrets guide →</a></p>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

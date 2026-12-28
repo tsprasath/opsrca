@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../data/site';
+const cols = [
+  { h: 'Now', tag: '● LIVE IN THE BETA', color: 'var(--green)', items: [
+    ['Rule-engine RCA', `${site.stats.patterns} patterns, ranked causes, evidence`],
+    ['Commands', 'kubectl, aws, az, gcloud, terraform, Linux'],
+    ['Postmortem generator', 'timeline and Markdown export'],
+    ['Simulator', `${site.stats.labs} labs with auto-checker`],
+    ['Chatbot API', 'stateless Rust function'],
+  ] },
+  { h: 'Next', tag: '● INTEGRATIONS', color: 'var(--amber)', items: [
+    ['Slack', 'paste or forward an alert, RCA in thread'],
+    ['PagerDuty', 'auto-RCA when an incident triggers'],
+    ['GitHub', 'correlate deploys and recent changes'],
+    ['Saved history', 'searchable past incidents per service'],
+  ] },
+  { h: 'Later', tag: '● CONTEXT-AWARE', color: 'var(--cyan)', items: [
+    ['Prometheus / Grafana', 'metrics attached to the RCA'],
+    ['Change timeline', 'deploys, config, flags, infra'],
+    ['AI explanation layer', 'with secret redaction first and rules as the guardrail'],
+    ['Prevention tracking', 'action items until closed'],
+  ] },
+];
+---
+<Base title="Roadmap" description="What is live in the OpsRCA beta, what is next and what comes later. Plans are not commitments.">
+  <PageHero kicker="Roadmap" title="Where OpsRCA goes next" lede="Integrations come in the order on-call engineers ask for them. Plans are directions, not commitments or dates." crumbs={[{ label: 'Roadmap' }]} />
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="roadmap">
+        {cols.map((c) => (
+          <div class="road-col reveal">
+            <h3>{c.h}</h3>
+            <p class="when" style={`color:${c.color}`}>{c.tag}</p>
+            <ul>{c.items.map(([t, d]) => (<li><b>{t}</b>: {d}</li>))}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Cta title="Tell us what to build first" text="The order above is driven by what beta users ask for." href="/contact/" label="Share feedback" />
+</Base>
