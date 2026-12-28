@@ -9,12 +9,31 @@ Goal: microservice on OKE reads DB password/API key from OCI Vault at runtime, n
 - Never print secret value in logs. Validate with version/hash/checksum only.
 
 ## Architecture
-OCI Vault (secret versions: Pending → Current → Previous)
-  → IAM policy (workload identity: cluster+namespace+serviceAccount)
-  → Secrets Store CSI Driver + OCI provider (or ESO)
-  → Pod mounted file /mnt/secrets/db-password (tmpfs)
-  → App watches file, reloads config, recreates DB pool
-  → OCI Audit logs every secret-bundle read
+```mermaid
+flowchart LR
+  V["OCI Vault secret<br/>Pending, Current, Previous"] --> IAM["IAM workload identity<br/>cluster + namespace + SA"]
+  IAM --> CSI["Secrets Store CSI Driver<br/>+ OCI provider (or ESO)"]
+  CSI --> F["Pod file<br/>/mnt/secrets/db-password (tmpfs)"]
+  F --> APP["App watches file"]
+  APP --> POOL["New DB pool"] --> HC["Health check"] --> SWAP["Swap, close old pool"]
+  V -. "every read" .-> AUD["OCI Audit"]
+```
+
+Rotation sequence:
+
+```mermaid
+sequenceDiagram
+  participant Op as Operator
+  participant V as OCI Vault
+  participant C as CSI driver
+  participant A as App
+  Op->>V: Update secret (new = Current, old = Previous)
+  C->>V: Rotation poll (~2 min)
+  C->>A: Mounted file changes
+  A->>A: Checksum changed, build new pool
+  A->>A: Health check passes, swap pools
+  A-->>Op: /health secretVersionHash changes
+```
 
 ## Step 1 — Compartments and Vault (scratch)
 ```bash

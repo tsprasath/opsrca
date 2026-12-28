@@ -194,6 +194,23 @@
   footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--faint);font-size:.9rem}
   .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--green);color:#052e16;font-weight:600;padding:12px 22px;border-radius:999px;z-index:100;transition:transform .25s;box-shadow:0 12px 32px rgba(0,0,0,.45);max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
+  /* Architecture diagrams */
+  .dg-fig{margin:22px 0 0}
+  .dg-fig figcaption{color:var(--faint);font-size:.88rem;margin-top:10px}
+  svg.dg{width:100%;height:auto;display:block;background:#020617;border:1px solid #1e293b;border-radius:16px}
+  .dg text{font-family:"IBM Plex Sans",system-ui,sans-serif;fill:#dbeafe;font-size:13px}
+  .dg .t{font-weight:600;font-size:14px;fill:#e8eef7}
+  .dg .s{fill:#9db0c8;font-size:12px}
+  .dg .m{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:#9db0c8}
+  .dg .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;fill:#4ade80}
+  .dg .box{fill:#0d1522;stroke:#2a3d5c;stroke-width:1.3}
+  .dg .box.g{stroke:#4ade80}.dg .box.c{stroke:#38bdf8}.dg .box.a{stroke:#fbbf24}.dg .box.r{stroke:#f87171}.dg .box.v{stroke:#a78bfa}
+  .dg .box.dash{stroke-dasharray:6 4;fill:rgba(255,255,255,.015)}
+  .dg .zone{fill:rgba(56,189,248,.035);stroke:#2a3d5c;stroke-dasharray:5 4}
+  .dg .ln{stroke:#6f84a3;stroke-width:1.5;fill:none;marker-end:url(#dgar)}
+  .dg .ln.dash{stroke-dasharray:5 4}
+  .dg .ln.both{marker-start:url(#dgar)}
+  @media (max-width:640px){.dg-fig{overflow-x:auto}svg.dg{min-width:640px}}
   /* Polish: anchors clear the sticky header, hero glow, hover lift, reveal, skip link */
   section[id],main[id]{scroll-margin-top:76px}
   .skip-link{position:absolute;left:-999px;top:8px;background:var(--green);color:#052e16;font-weight:700;padding:10px 16px;border-radius:8px;z-index:200}
@@ -470,6 +487,51 @@
         <div class="step"><span class="num">STEP 3</span><h3>Ship the postmortem</h3><p>Permanent fix, prevention alerts and a blameless postmortem draft — copy or download as Markdown before the incident channel goes quiet.</p></div>
       </div>
 
+      <figure class="dg-fig">
+<svg class="dg" viewBox="0 0 1000 440" role="img" aria-labelledby="dg1t dg1d" xmlns="http://www.w3.org/2000/svg">
+  <title id="dg1t">OpsRCA system architecture</title>
+  <desc id="dg1d">The browser runs the RCA engine, simulator and postmortem generator locally and calls a stateless Rust function on Vercel for chatbot replies.</desc>
+  <defs><marker id="dgar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f84a3"/></marker></defs>
+
+  <rect class="zone" x="20" y="40" width="440" height="300" rx="14"/>
+  <text class="k" x="38" y="64">YOUR BROWSER · LOGS NEVER LEAVE</text>
+  <rect class="box g" x="40" y="84" width="190" height="70" rx="10"/>
+  <text class="t" x="56" y="112">Rule-engine RCA</text><text class="s" x="56" y="134">37 patterns · ranked causes</text>
+  <rect class="box c" x="250" y="84" width="190" height="70" rx="10"/>
+  <text class="t" x="266" y="112">Postmortem generator</text><text class="s" x="266" y="134">timeline → Markdown</text>
+  <rect class="box a" x="40" y="170" width="190" height="70" rx="10"/>
+  <text class="t" x="56" y="198">Break-it simulator</text><text class="s" x="56" y="220">26 labs · auto-checker</text>
+  <rect class="box v" x="250" y="170" width="190" height="70" rx="10"/>
+  <text class="t" x="266" y="198">Chatbot panel</text><text class="s" x="266" y="220">asks the Rust function</text>
+  <rect class="box" x="40" y="258" width="400" height="62" rx="10"/>
+  <text class="t" x="56" y="284">Private by design</text><text class="s" x="56" y="304">Analysis runs locally. Nothing is uploaded or stored.</text>
+
+  <rect class="zone" x="600" y="40" width="380" height="300" rx="14"/>
+  <text class="k" x="618" y="64">VERCEL</text>
+  <rect class="box c" x="624" y="84" width="332" height="70" rx="10"/>
+  <text class="t" x="640" y="112">Static site on the CDN</text><text class="s" x="640" y="134">index.html · og.png · CSP + security headers</text>
+  <rect class="box g" x="624" y="170" width="332" height="100" rx="10"/>
+  <text class="t" x="640" y="198">Rust function · api/chat.rs</text>
+  <text class="s" x="640" y="220">35-rule keyword engine, most specific match wins</text>
+  <text class="m" x="640" y="244">POST /api/chat {message} → {reply, engine}</text>
+  <text class="m" x="624" y="306">stateless · no database · no accounts · no log storage</text>
+
+  <path class="ln" d="M440 119 H624"/><text class="m" x="532" y="111" text-anchor="middle">GET /</text>
+  <path class="ln" d="M440 205 H624"/><text class="m" x="532" y="197" text-anchor="middle">POST /api/chat</text>
+  <path class="ln dash" d="M624 228 H440"/><text class="m" x="532" y="244" text-anchor="middle">JSON reply</text>
+
+  <rect class="box" x="600" y="372" width="170" height="44" rx="10"/>
+  <text class="t" x="616" y="399">GitHub · main</text>
+  <rect class="box g" x="810" y="372" width="170" height="44" rx="10"/>
+  <text class="t" x="826" y="399">vercel build</text>
+  <path class="ln" d="M770 394 H810"/>
+  <path class="ln" d="M895 372 V340"/>
+  <text class="s" x="40" y="398">The rule engines are deterministic. An LLM layer is on the roadmap, with the rules kept as the guardrail.</text>
+</svg>
+<figcaption>OpsRCA system architecture: local analysis in the browser, one stateless Rust function for the chatbot.</figcaption>
+</figure>
+
+
       <h3 style="margin:36px 0 14px;font-size:1.05rem">Patterns the engine detects today</h3>
       <div class="pattern-grid" id="patternGrid"></div>
     </div>
@@ -509,25 +571,66 @@
       <p class="kicker">OCI real-time architecture</p>
       <h2>OCI Zero Trust architecture — all components</h2>
       <p class="section-lede">Never trust, always verify: identity first, private network by default, microsegmentation with ZPR, encryption everywhere, and continuous detection. Built for OKE microservices on Oracle Cloud.</p>
-      <div style="background:#020617;border:1px solid #1e293b;border-radius:16px;padding:18px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.7;color:#dbeafe;overflow:auto;white-space:pre">Users / Devices (MFA, SSO, ZTNA)
-        │
-        ▼
-OCI WAF + DDoS ──► Public Load Balancer (TLS, OCI Certificates)
-        │
-        ▼
-DMZ VCN ── Network Firewall ──► Hub VCN ──► Spoke VCNs (per env/app)
-                                      │
-        ┌─────────────────────────────┼─────────────────────────────┐
-        ▼                             ▼                             ▼
-  Private OKE subnet           Private DB subnet             Private endpoints
-  (no public IP, NSG+ZPR)      (ADB/DB, Data Safe)           (Object Storage, Vault)
-        │                             │
-        └──── ZPR microsegmentation: app ──► db only, deny all else ────┘
+      <figure class="dg-fig">
+<svg class="dg" viewBox="0 0 1000 590" role="img" aria-labelledby="dg2t dg2d" xmlns="http://www.w3.org/2000/svg">
+  <title id="dg2t">OCI Zero Trust architecture</title>
+  <desc id="dg2d">Traffic flows from users through WAF, load balancer and network firewall into hub and spoke VCNs with private OKE, database and endpoint subnets, with ZPR allowing only app to database. Four pillars cover identity, data, detection and operations.</desc>
+  <defs><marker id="dgar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f84a3"/></marker></defs>
 
-Identity: IAM Domains · MFA · Policies · Compartments · Dynamic Groups · Bastion
-Data: Vault/KMS (customer keys) · TLS everywhere · Data Safe · immutable backups
-Detect: Cloud Guard · Security Zones · Vulnerability Scanning · Audit · VCN Flow Logs
-Operate: Logging/Monitoring · Events/Notifications · Connector Hub → SIEM · Terraform/Argo CD</div>
+  <rect class="box c" x="20" y="20" width="200" height="56" rx="10"/>
+  <text class="t" x="36" y="45">Users / devices</text><text class="s" x="36" y="64">MFA · SSO · ZTNA</text>
+  <rect class="box a" x="270" y="20" width="200" height="56" rx="10"/>
+  <text class="t" x="286" y="45">OCI WAF + DDoS</text><text class="s" x="286" y="64">edge filtering</text>
+  <rect class="box c" x="520" y="20" width="200" height="56" rx="10"/>
+  <text class="t" x="536" y="45">Public load balancer</text><text class="s" x="536" y="64">TLS · OCI Certificates</text>
+  <rect class="box r" x="770" y="20" width="210" height="56" rx="10"/>
+  <text class="t" x="786" y="45">Network Firewall</text><text class="s" x="786" y="64">DMZ VCN</text>
+  <path class="ln" d="M220 48 H270"/><path class="ln" d="M470 48 H520"/><path class="ln" d="M720 48 H770"/>
+  <path class="ln" d="M875 76 V100 H150 V160"/>
+  <text class="m" x="520" y="94" text-anchor="middle">only allowed ingress is routed on</text>
+
+  <rect class="zone" x="20" y="112" width="960" height="270" rx="14"/>
+  <text class="k" x="962" y="136" text-anchor="end">HUB VCN → SPOKE VCNs (PER ENV / APP)</text>
+
+  <rect class="box g" x="40" y="160" width="260" height="110" rx="10"/>
+  <text class="t" x="56" y="186">Private OKE subnet</text>
+  <text class="s" x="56" y="208">no public IP · NSG per tier</text>
+  <text class="s" x="56" y="228">NetworkPolicy · Pod Security</text>
+  <text class="s" x="56" y="248">workload identity</text>
+  <rect class="box v" x="420" y="160" width="260" height="110" rx="10"/>
+  <text class="t" x="436" y="186">Private DB subnet</text>
+  <text class="s" x="436" y="208">ADB / DB · Data Safe</text>
+  <text class="s" x="436" y="228">no route to the internet</text>
+  <text class="s" x="436" y="248">encrypted with customer keys</text>
+  <rect class="box c" x="720" y="160" width="240" height="110" rx="10"/>
+  <text class="t" x="736" y="186">Private endpoints</text>
+  <text class="s" x="736" y="208">Object Storage · Vault</text>
+  <text class="s" x="736" y="228">Service Gateway + NAT</text>
+  <text class="s" x="736" y="248">FastConnect / DRG to on-prem</text>
+
+  <path class="ln both" d="M300 215 H420"/>
+  <text class="m" x="360" y="206" text-anchor="middle">ZPR</text>
+  <text class="m" x="360" y="236" text-anchor="middle">app → db</text>
+  <rect class="box r dash" x="40" y="294" width="640" height="34" rx="8"/>
+  <text class="s" x="56" y="316">ZPR intent policy: only app → db is allowed, every other path is denied.</text>
+  <text class="s" x="40" y="360">Admin access goes through Bastion. No SSH from the internet, no long-lived keys.</text>
+
+  <rect class="box g" x="20" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="36" y="436">Identity</text>
+  <text class="s" x="36" y="462">IAM Domains + MFA</text><text class="s" x="36" y="484">Least-privilege policies</text><text class="s" x="36" y="506">Compartments per env</text><text class="s" x="36" y="528">Dynamic groups / workload ID</text><text class="s" x="36" y="550">Bastion for admin</text>
+  <rect class="box v" x="265" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="281" y="436">Data</text>
+  <text class="s" x="281" y="462">Vault / KMS customer keys</text><text class="s" x="281" y="484">TLS everywhere</text><text class="s" x="281" y="506">Data Safe</text><text class="s" x="281" y="528">Immutable backups</text><text class="s" x="281" y="550">OCIR scanned, signed images</text>
+  <rect class="box a" x="510" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="526" y="436">Detect</text>
+  <text class="s" x="526" y="462">Cloud Guard</text><text class="s" x="526" y="484">Security Zones</text><text class="s" x="526" y="506">Vulnerability Scanning</text><text class="s" x="526" y="528">Audit + VCN Flow Logs</text><text class="s" x="526" y="550">Logging Analytics</text>
+  <rect class="box c" x="755" y="410" width="225" height="160" rx="10"/>
+  <text class="t" x="771" y="436">Operate</text>
+  <text class="s" x="771" y="462">Logging / Monitoring</text><text class="s" x="771" y="484">Events + Notifications</text><text class="s" x="771" y="506">Connector Hub → SIEM</text><text class="s" x="771" y="528">Terraform + Argo CD</text><text class="s" x="771" y="550">Auto-remediation, approved</text>
+</svg>
+<figcaption>OCI Zero Trust: verify identity first, keep the network private, segment with ZPR, and detect continuously.</figcaption>
+</figure>
+
       <div class="steps" style="margin-top:18px">
         <div class="step"><span class="num">IDENTITY</span><h3>Verify every user &amp; workload</h3><p>IAM Domains with SSO + MFA, least-privilege policies, compartments per env, dynamic groups / workload identity for OKE, Bastion for admin access — no SSH from internet, no long-lived keys.</p></div>
         <div class="step"><span class="num">NETWORK</span><h3>Private by default, microsegmented</h3><p>Hub-and-spoke VCNs, DMZ + Network Firewall, private OKE/DB subnets, NSGs per tier, <b>Zero Trust Packet Routing (ZPR)</b> intent policies (app→db only), Service Gateway + NAT, FastConnect/DRG for on-prem.</p></div>
@@ -552,14 +655,43 @@ Operate: Logging/Monitoring · Events/Notifications · Connector Hub → SIEM ·
       <p class="kicker">OCI Vault integration · runtime secrets</p>
       <h2>Vault value changes. App reflects it in real time.</h2>
       <p class="section-lede">Golden rule: env vars are a snapshot at pod start — they never update. Mounted secret files do. OpsRCA pattern: OCI Vault → workload identity → Secrets Store CSI → mounted file → app watches and reloads.</p>
-      <div style="background:#020617;border:1px solid #1e293b;border-radius:16px;padding:18px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.75;color:#dbeafe;overflow:auto;white-space:pre">OCI Vault secret (Pending → Current → Previous)
-  │  IAM policy: cluster + namespace + serviceAccount only
-  ▼
-Secrets Store CSI + OCI provider ──► /mnt/secrets/db-password (tmpfs file)
-  │  rotation poll ~2 min                │ file checksum changes
-  ▼                                      ▼
-App watches file ──► new DB pool ──► health-check ──► swap ──► close old pool
-Validate: sha256sum file + /health secretVersionHash (never print the value)</div>
+      <figure class="dg-fig">
+<svg class="dg" viewBox="0 0 1000 390" role="img" aria-labelledby="dg3t dg3d" xmlns="http://www.w3.org/2000/svg">
+  <title id="dg3t">OCI Vault to OKE runtime secret flow</title>
+  <desc id="dg3d">A secret in OCI Vault is authorised by workload identity, mounted into the pod by the Secrets Store CSI driver, watched by the app, which builds a new database pool, health-checks it, swaps it in and closes the old pool.</desc>
+  <defs><marker id="dgar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f84a3"/></marker></defs>
+
+  <rect class="box v" x="20" y="30" width="205" height="84" rx="10"/>
+  <text class="t" x="36" y="58">1 · OCI Vault secret</text><text class="s" x="36" y="80">Pending → Current → Previous</text><text class="s" x="36" y="98">customer-managed key</text>
+  <rect class="box a" x="275" y="30" width="205" height="84" rx="10"/>
+  <text class="t" x="291" y="58">2 · Workload identity</text><text class="s" x="291" y="80">cluster + namespace + SA</text><text class="s" x="291" y="98">least-privilege policy</text>
+  <rect class="box c" x="530" y="30" width="205" height="84" rx="10"/>
+  <text class="t" x="546" y="58">3 · Secrets Store CSI</text><text class="s" x="546" y="80">+ OCI provider</text><text class="s" x="546" y="98">rotation poll ~2 min</text>
+  <rect class="box g" x="785" y="30" width="195" height="84" rx="10"/>
+  <text class="t" x="801" y="58">4 · Pod volume</text><text class="s" x="801" y="80">/mnt/secrets/db-password</text><text class="s" x="801" y="98">tmpfs file, not an env var</text>
+  <path class="ln" d="M225 72 H275"/><path class="ln" d="M480 72 H530"/><path class="ln" d="M735 72 H785"/>
+  <path class="ln" d="M882 114 V170"/>
+
+  <rect class="box g" x="785" y="170" width="195" height="84" rx="10"/>
+  <text class="t" x="801" y="198">5 · App watches file</text><text class="s" x="801" y="220">checksum changed → reload</text>
+  <rect class="box c" x="530" y="170" width="205" height="84" rx="10"/>
+  <text class="t" x="546" y="198">6 · New DB pool</text><text class="s" x="546" y="220">built from the new value</text>
+  <rect class="box a" x="275" y="170" width="205" height="84" rx="10"/>
+  <text class="t" x="291" y="198">7 · Health check, swap</text><text class="s" x="291" y="220">only swap when healthy</text>
+  <rect class="box" x="20" y="170" width="205" height="84" rx="10"/>
+  <text class="t" x="36" y="198">8 · Close old pool</text><text class="s" x="36" y="220">no redeploy, no restart</text>
+  <path class="ln" d="M785 212 H735"/><path class="ln" d="M530 212 H480"/><path class="ln" d="M275 212 H225"/>
+
+  <rect class="box g dash" x="20" y="290" width="640" height="64" rx="10"/>
+  <text class="t" x="36" y="316">Validate</text>
+  <text class="s" x="36" y="338">sha256sum of the mounted file and /health secretVersionHash. Never print the value.</text>
+  <rect class="box a" x="680" y="290" width="300" height="64" rx="10"/>
+  <text class="t" x="696" y="316">OCI Audit</text>
+  <text class="s" x="696" y="338">logs every secret-bundle read</text>
+</svg>
+<figcaption>Env vars are a snapshot at pod start. A mounted file plus a file watcher is what makes a Vault change show up live.</figcaption>
+</figure>
+
       <div class="steps" style="margin-top:18px">
         <div class="step"><span class="num">STEP 1–2</span><h3>Create vault, key, secret</h3><p>Private vault per environment, customer-managed AES key, one secret per credential named env-app-purpose. No secret in Git, image, or CI logs.</p></div>
         <div class="step"><span class="num">STEP 3</span><h3>Workload identity policy</h3><p>Allow only this cluster + namespace + service account to use secret-family in the app compartment. Instance principal is node-wide — split node pools if you must use it.</p></div>
