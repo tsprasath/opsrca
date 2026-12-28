@@ -7,9 +7,9 @@ Paste the alert. Get the root cause in 30 seconds.
 OpsRCA is an incident root-cause agent for DevOps/SRE engineers, built by Prasath Sivasubramaniyan, Technical Lead DevOps (12+ years, OCI/OKE microservices).
 
 ## What is inside
-- **31 incident patterns** — Kubernetes, OpenShift, OCI, AWS/Azure/GCP, CI/CD, Terraform, Argo CD/GitOps, database, network, Linux VM
+- **37 incident patterns** — Kubernetes, OpenShift, OCI, AWS/Azure/GCP, CI/CD, Terraform, Argo CD/GitOps, database, network, Linux VM
 - **Rust chatbot** (`/api/chat`, Vercel Rust Function) — instant automatic replies, no human queue
-- **20 break-it simulator labs** — kubectl/oc/terraform terminal simulator with auto-checker, hints, timer, score
+- **26 break-it simulator labs** — kubectl/oc/terraform terminal simulator with auto-checker, hints, timer, score
 - **Product demo film** — auto-playing 5-scene walkthrough on the website
 - **OCI Zero Trust architecture** — IAM, ZPR microsegmentation, Cloud Guard, Security Zones
 - **OCI Vault runtime secrets** — scratch-to-end guide with real-time rotation validation
