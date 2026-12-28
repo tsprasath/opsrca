@@ -15,6 +15,14 @@ OpsRCA is an incident root-cause agent for DevOps/SRE engineers, built by Prasat
 - **OCI Vault runtime secrets** — scratch-to-end guide with real-time rotation validation
 - **Postmortem generator** — timeline + blameless Markdown export
 
+## Deploy
+```bash
+npm i -g vercel
+vercel login
+vercel --prod
+```
+Static `index.html` plus the Rust function `api/chat.rs`. See [Deployment](docs/deployment.md).
+
 ## Documentation
 - [Architecture](docs/architecture.md)
 - [Incident patterns](docs/incident-patterns.md)
