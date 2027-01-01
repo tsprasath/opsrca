@@ -13,7 +13,7 @@ async fn handler(req: Request) -> Result<Value, Error> {
     let bytes = req.into_body().collect().await.map(|c| c.to_bytes()).unwrap_or_default();
     let raw = String::from_utf8_lossy(&bytes).to_string();
     let msg = serde_json::from_str::<ChatIn>(&raw).map(|c| c.message).unwrap_or(raw);
-    Ok(json!({ "reply": answer(&msg), "engine": "opsrca-rust", "patterns": 37 }))
+    Ok(json!({ "reply": answer(&msg), "engine": "opsrca-rust", "patterns": 110 }))
 }
 
 fn answer(msg: &str) -> String {
